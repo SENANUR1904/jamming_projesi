@@ -1,11 +1,33 @@
 # Kapı testi: bu projeden güçlü bir 6G makalesi çıkar mı? (28 Kasım 2026)
 
-## Hüküm
+## 29 Kasım 2026: güçlü dedektörle yeniden sınama (aşağıdaki 28 Kasım sonuçlarının bir kısmını geçersiz kılar)
+
+**Düzeltme.** 28 Kasım'daki I/Q deneyleri kayıtları dosya adına göre sıralayıp "zaman sırası" dedi. Dosya numaraları kayıt sırasını göstermiyor (ör. HM-sabit pt4-7 martta, pt1-3 mayısta). Test 2'deki "zaman olarak sonraki kayıt" ifadeleri bu yüzden yanlış. Test 3 (gürültü tabanı) gerçek zaman damgalarını kullandı.
+
+**Yeniden kurulum.** Huso vd.'nin Raw AE işlem hattı (c = 1000) kuruldu: `scripts/makale_kapi/huso_tekrar.py`. Tablo III'teki 17 koşulda AUC farkı ortalama 0,009, tümü 0,05 içinde. Eşik aktarımı da uyuşuyor (HM-sabit → LM-sabit yanlış alarm: biz %63, makale %61). Farklar: L-BFGS (onlar SCG), SNR sınıfı kabul kuralı bizim varsayımımız.
+
+Ölçütler deneyden önce yazıldı (hedef yanlış alarm %5):
+
+| Bulgu | Ölçüt (ayakta kalır) | Sonuç | Durum |
+|---|---|---|---|
+| Eşik başka ortama taşınmıyor | 12 çiftin çoğunda yanlış alarm > %10 | 5 çift > %10, 7 çift <= %7 | **Ayakta kalmadı** |
+| Karışık bölme sorunu gizliyor | zaman sıralı yanlış alarm > 2 x karışık | HM-sabit %1,4 / %2,8; HM-hareketli %7,4 / %5,9; LM-sabit %0,1 / %8,1; LM-hareketli %9,0 / %10,7 | **Ayakta kalmadı** |
+| Uyarlanır eşik jammer'ı yutuyor | yakalama < idealin yarısı | uyarlanır %5, kayan %7, ideal %88 (10 koşul, 2 senaryo) | Ayakta, ama 200 parçalık pencereye 1000 parçalık jammer'da beklenen sonuç |
+
+Ek gözlemler (ölçüte dahil değil, sonradan bakıldı):
+- Aktarımda 12 çiftin 5'inde yanlış alarm < %1: eşik orada gereğinden yüksek. Eşiğin aktarılamadığını Huso vd. zaten bildiriyor.
+- Eğitim eşiği yerine havuzun P95'i kullanılırsa HM-hareketlide zaman/karışık oranı 2,2 (%11,2 / %5,0); diğerlerinde 2'nin altında.
+- Basit enerji ölçümüne karşı Raw AE (42 koşul): hiçbirinde kötü değil, 12'sinde AUC > 0,05 daha iyi (hepsi HM-sabit), diğer senaryolarda fark yok denecek kadar az. LM senaryolarında yeniden kurduğumuz AE ortalamayı tahmin etmekten öteye geçmedi (optimizasyon farkından olabilir).
+- LM-hareketli eğitim kümesi çok küçük (36 parça); o satırlar güvenilmez.
+
+**Sonuç:** önerilen bildirinin ana mesajı ("karışık bölme aldatıyor, güncelleyen eşik jammer'ı yutuyor") bu haliyle ayakta değil.
+
+## Hüküm (28 Kasım; yukarıdaki düzeltmeyle okunmalı)
 
 | Soru | Yanıt |
 |---|---|
 | Elde hazır, güçlü bir 6G makalesi var mı? | **Hayır** |
-| Gerçek veride yayımlanabilir bir bulgu var mı? | **Evet**, konferans düzeyinde; 6G bağı yalnız karasal olmayan ağlar (LEO uydu) üzerinden |
+| Gerçek veride yayımlanabilir bir bulgu var mı? | 28 Kasım'da "evet, konferans düzeyinde" denmişti; **29 Kasım sınamasından sonra geri çekildi** |
 | Güçlüye dönüşebilir mi? | Yalnız aşağıdaki ikileme bir çözüm bulunursa; bulunacağı **belli değil** |
 
 ## Test 1: 6G ISAC, iki gözün birleştirilmesi (benzetim)
