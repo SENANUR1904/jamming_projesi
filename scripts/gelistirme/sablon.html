@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamming Makale Planı</title>
+<style>
+/*@@STIL@@*/
+:root{--ayni:#2E7D54;--gel:#d9822b;--yeni:#7b3fb3}
+.etiket{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;margin:1px 3px 1px 0}
+.d-ayni{background:#e3f4ea;color:#1c6b43}.d-gel{background:#fdf0dd;color:#8a5a12}.d-yeni{background:#f1e6fa;color:#5e2c8f}.d-gri{background:#edf1f6;color:#44566a}
+.akis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+@media(max-width:1000px){.akis{grid-template-columns:repeat(2,1fr)}}
+.sutun>h4{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--soluk);margin:0 0 8px;text-align:center}
+.kutu{border:2px solid var(--cizgi);border-left-width:7px;border-radius:10px;background:#fff;padding:9px 11px;margin-bottom:9px;cursor:pointer;transition:transform .12s,box-shadow .12s;position:relative}
+.kutu:hover{transform:translateY(-1px);box-shadow:var(--golge)}
+.kutu.secili{box-shadow:0 0 0 3px rgba(31,95,168,.35)}
+.kutu b{display:block;font-size:.92rem}.kutu small{display:block;color:var(--soluk);line-height:1.35}
+.kutu.ayni{border-left-color:var(--ayni)}.kutu.gel{border-left-color:var(--gel)}.kutu.yeni{border-left-color:var(--yeni);border-style:dashed;border-left-style:solid}
+.ikili{display:grid;grid-template-columns:1fr 46px 1fr;gap:10px;align-items:stretch;margin:10px 0}
+.ikili .yan{border-radius:10px;padding:12px 14px}
+.ikili .bugun{background:#f1f4f8;border:1px solid var(--cizgi)}
+.ikili .yarin{background:#f3f9f5;border:1px solid #bfe0cc}
+.ikili .ok{display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:var(--vurgu)}
+.ikili h4{margin:0 0 6px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+@media(max-width:800px){.ikili{grid-template-columns:1fr}.ikili .ok{transform:rotate(90deg)}}
+.sayi-kutu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.sayi-kutu div{background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:12px 16px}
+.sayi-kutu b{display:block;font-size:2rem;line-height:1.1}
+.ileti{font-size:1.15rem;line-height:1.55;background:#fff;border:1px solid var(--cizgi);border-left:6px solid var(--vurgu);border-radius:10px;padding:16px 20px;margin:14px 0}
+.uyari-kutu{border-left:4px solid #c0392b;background:#fdecea;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.ok-kutu{border-left:4px solid #2E7D54;background:#e9f6ee;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.sari-kutu{border-left:4px solid #d98a1d;background:#fff6e6;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+table.matris th,table.matris td{text-align:center;padding:6px 5px;font-size:.85rem}
+table.matris th:first-child,table.matris td:first-child{text-align:left}
+table.matris td.h{cursor:help;font-size:1rem;font-weight:700}
+td.v{color:#1c6b43;background:#eef8f1}td.x{color:#b0392b;background:#fdf1ef}td.k{color:#8a5a12;background:#fff7e8}td.s{color:#7b8794;background:#f3f5f8}
+table.matris td.biz2{outline:2px solid #2E7D54;outline-offset:-2px}
+tr.fark td:first-child{background:#f1e6fa;font-weight:700}
+.spek-ikili{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.spek-ikili{grid-template-columns:1fr}}
+.spek{position:relative}.spek canvas{border:1px solid var(--cizgi);border-radius:8px;image-rendering:pixelated}
+.yok-ortu{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;background:rgba(245,247,250,.93);border-radius:8px;border:2px dashed #b9c3cf;font-weight:700;color:#5b6b7c;padding:20px}
+.saldiri-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:1000px){.saldiri-grid{grid-template-columns:repeat(2,1fr)}}
+.aile{background:#fff;border:1px solid var(--cizgi);border-radius:10px;padding:10px}
+.aile h4{margin:0 0 8px;font-size:.85rem}
+.sald{display:block;width:100%;text-align:left;border:1px solid var(--cizgi);background:#fff;border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer;font:600 .85rem system-ui}
+.sald.secili{border-color:var(--vurgu2);background:var(--acik);box-shadow:0 0 0 2px rgba(31,95,168,.25)}
+.aile.sakli{border-color:#c0392b;background:#fdf1ef}
+.cizelge{overflow:auto;border:1px solid var(--cizgi);border-radius:10px;background:#fff;padding:10px}
+.gantt{min-width:760px}
+.g-satir{display:grid;grid-template-columns:230px 1fr;gap:10px;align-items:center;margin:5px 0;cursor:pointer}
+.g-iz{position:relative;height:28px;background:repeating-linear-gradient(90deg,#f2f5f9 0 calc(4.5455% - 1px),#dde3ea calc(4.5455% - 1px) 4.5455%);border-radius:6px}
+.g-bar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--vurgu);color:#fff;font:700 .75rem system-ui;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.g-bar.ek{background:repeating-linear-gradient(45deg,#8fb0d6 0 6px,#a9c4e2 6px 12px);color:#0f3d73}
+.g-satir.secili .g-ad{color:var(--vurgu2);font-weight:700}
+.ilerleme{height:14px;background:#edf1f6;border-radius:8px;overflow:hidden}.ilerleme i{display:block;height:100%;background:#2E7D54;width:0;transition:width .3s}
+.gorev{display:flex;gap:9px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eef1f5;cursor:pointer}
+.gorev input{margin-top:4px}.gorev.bitti span{text-decoration:line-through;color:#8a97a5}
+.bloklar{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.bloklar i{width:15px;height:22px;border-radius:3px;display:inline-block}
+.agac{font:13.5px/1.8 var(--mono);white-space:pre;overflow:auto}
+</style>
+</head>
+<body>
+<div class="kapsayici">
+<nav class="yan">
+  <div class="marka">Makale Planı<br><span style="font-weight:500;color:#5b6b7c">Bugün → Hedef</span></div>
+  <a href="#sonuc"><span class="num">★</span><b>Deney sonuçları</b></a>
+  <a href="#guncel"><span class="num">★</span>Önceki karar (27.11)</a>
+  <a href="#tek-bakis"><span class="num">1</span>Tek bakışta</a>
+  <a href="#isac"><span class="num">★</span>6G ISAC: yeni eksen</a>
+  <a href="#iki-goz"><span class="num">★</span>İki göz demosu</a>
+  <a href="#isac-yenilik"><span class="num">★</span>ISAC'ta yenilik durumu</a>
+  <a href="#neden"><span class="num">2</span>Neden değiştiriyoruz?</a>
+  <a href="#fark"><span class="num">3</span>Literatürden farkımız</a>
+  <a href="#sinyal"><span class="num">4</span>Sinyal ve saldırılar</a>
+  <a href="#kanal"><span class="num">5</span>Kanal ve güç</a>
+  <a href="#model"><span class="num">6</span>Model ve eşik</a>
+  <a href="#protokol"><span class="num">7</span>Test protokolü</a>
+  <a href="#zaman"><span class="num">8</span>Zaman içinde karar</a>
+  <a href="#gercek"><span class="num">9</span>Gerçeğe doğrulama</a>
+  <a href="#yol"><span class="num">10</span>Yol haritası</a>
+  <a href="#dosya"><span class="num">11</span>Kodda ne değişecek?</a>
+  <a href="#makale"><span class="num">12</span>Makalede ne olacak?</a>
+  <a href="#risk"><span class="num">13</span>Riskler</a>
+  <a href="#karar"><span class="num">14</span>Sizden gerekenler</a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="ust-etiket">Proje geliştirme planı · güncel: 28 Kasım 2026 · görsel anlatım</div>
+  <h1>Jamming projesinden makaleye: ne yazacağız, ne yapacağız?</h1>
+  <p class="alt">En üstte deney sonuçları ve hüküm. Altında deneylerden önce yazılan planlar (kayıt olarak duruyor).</p>
+  <div class="lejant" style="font-size:.95rem;margin-top:14px">
+    <span style="cursor:default"><i style="background:var(--ayni)"></i><b>Aynı kalacak</b></span>
+    <span style="cursor:default"><i style="background:var(--gel)"></i><b>Geliştirilecek</b> (var ama değişecek)</span>
+    <span style="cursor:default"><i style="background:var(--yeni)"></i><b>Yeni</b> (şu an yok, eklenecek)</span>
+  </div>
+  <div class="ileti" id="ozetCumle"><b>Tek cümleyle:</b> gerçek veride yanlış alarmı düzelten uyarlanır eşik <b>uzun süren jammer'ı normal sayıyor</b>; bu ikilem çözülmeden elde güçlü bir 6G makalesi yok.</div>
+</header>
+
+<!-- ============================ KAPI TESTİ -->
+<section id="sonuc">
+  <div class="ust-etiket">★ Deney sonuçları · 28 Kasım 2026</div>
+  <h2>Güçlü bir 6G makalesi çıkar mı?</h2>
+  <div class="uyari-kutu"><b>Hazır, güçlü bir 6G makalesi yok.</b> Gerçek veride konferans düzeyinde yayımlanabilir bir bulgu var. Güçlüye dönüşmesi, aşağıdaki ikileme bir çözüm bulunmasına bağlı; bulunacağı belli değil.</div>
+  <h3>1. ISAC "iki göz" fikri sınavı geçemedi <span class="rozet yeniden">küçük benzetim</span></h3>
+<div class="tablo-kutu"><table><tr><th>Yöntem (hedef yanlış alarm %5)</th><th>Ortalama yakalama*</th></tr><tr><td>Yalnız haberleşme</td><td><b>%93</b></td></tr><tr><td>VEYA kuralı</td><td>%91</td></tr><tr><td>Skor birleştirme</td><td>%88</td></tr><tr><td>Ortak model</td><td>%85</td></tr><tr><td>Yalnız algılama</td><td>%22</td></tr></table></div>
+  <div class="kucuk soluk">* Sahte hedef ve hız aldatma hariç; onlar yaklaşık %10. Normal gürültü ±3 dB oynuyor. Birleştirme, tek gözü geçemedi.</div>
+  <h3>2. Gerçek veride (Iridium uydu bağlantısı) gerçek bir sorun var</h3>
+<div class="tablo-kutu"><table><tr><th>Durum (hedef yanlış alarm %5)</th><th>Gerçekleşen yanlış alarm</th></tr><tr><td>Eşik başka ortama taşınırsa</td><td>12 çiftin 7'sinde %10'un üstünde; en kötü %62–80</td></tr><tr><td>Yeni ortamda bir kez yeniden kalibre</td><td>ortalama <b>%15–21</b>; en kötü %59–68</td></tr><tr><td>Aynı deney, veriyi karışık bölerek</td><td>%5: sorun görünmez oluyor</td></tr><tr><td>Uyarlanır (sürekli güncellenen) eşik</td><td>%5: düzeliyor</td></tr></table></div>
+  <h3>3. Ama düzelten yöntem jammer'ı yutuyor</h3>
+<div class="tablo-kutu"><table><tr><th>Eşik (uzun süren, güçlü yapay jammer, +20 dB)</th><th>Yakalama</th><th>Yanlış alarm</th></tr><tr><td>İdeal (gerçekte uygulanamaz)</td><td>%55</td><td>%5</td></tr><tr><td>Bir kez kalibre</td><td>%86</td><td><b>%20</b></td></tr><tr><td>Kayan pencere</td><td><b>%8</b></td><td>%6</td></tr><tr><td>Uyarlanır conformal</td><td><b>%5</b></td><td>%5</td></tr><tr><td>Hız sınırlı (basit deneme)</td><td>%63</td><td>%11</td></tr></table></div>
+  <div class="sari-kutu kucuk">Sınırlar: tek veri seti, 4 ortam; gerçek jamming'de dedektörlerim zayıf (AUC 0,58–0,71); güçlü jammer deneyi yapay gürültü eklemesi; "eşiğin saldırıyı öğrenmesi" genel olarak bilinen bir sorun. Ayrıntı: <code>docs/kapi_testi_sonuclari.md</code>.</div>
+  <h3>4. "Yalnız gürültü tabanını izle" de yetmiyor <span class="rozet yeniden">ön kontrol, 40 MB örneklem</span></h3>
+  <div class="tablo-kutu"><table><tr><th>Gürültü tabanı eşiği (hedef yanlış alarm %5)</th><th>Sonuç</th></tr>
+  <tr><td>Başka ortama taşınırsa</td><td>ortalama %18, en kötü %77–81 yanlış alarm</td></tr>
+  <tr><td>Aynı ortam, zaman sırasıyla / karışık bölme</td><td><b>%14–57</b> / %2–6 yanlış alarm</td></tr>
+  <tr><td>Mesaj başına yakalama</td><td>%50 yakalama, %30 yanlış alarm</td></tr>
+  <tr><td>Uzun süren jamming (tek ortam, seçilmiş örnekler)</td><td>sabit %100, kayan %8, uyarlanır %4 yakalama</td></tr></table></div>
+  <div class="sari-kutu kucuk"><b>Açık risk:</b> oturumlar arası 15–20 dB'lik taban farkı alıcı kazanç ayarından olabilir; veri yazarlarına sorulmalı.</div>
+  <div class="ok-kutu"><b>Öneri: 2 haftalık süre kutusu.</b> Ölçüt: temiz yanlış alarm ≤ %7 iken uzun süren güçlü jammer'ı ideal eşiğin en az dörtte üçü kadar yakalayan bir yöntem. Tutarsa dergi denenebilir; tutmazsa bulgular bildiri olur ya da konu bırakılır. <b>Yalnız güçlü bir 6G dergi makalesi işinize yarıyorsa, burada bırakmak makul.</b></div>
+</section>
+
+<div class="sari-kutu" style="margin:28px 0 8px"><b>Aşağıdaki "Güncel karar" ve ISAC planı bu deneylerden önce yazıldı.</b> "Yeni sahada yeniden kalibre etmek yeter" ve "iki göz birbirini tamamlar" varsayımları deneyde doğrulanmadı.</div>
+
+<!-- ============================ GÜNCEL KARAR -->
+<section id="guncel">
+  <div class="ust-etiket">★ Önceki karar · 27 Kasım 2026 taraması (deneylerden önce)</div>
+  <h2>Hangi makaleyi yazacağız?</h2>
+  <div class="ileti"><b>Öneri:</b> önce şu soruyu yanıtlayan bir makale: <b>"Jamming alarmını yeni bir sahaya taşıyınca yanlış alarm ne olur ve düzeltmek için kaç saniyelik temiz kayıt gerekir?"</b> Açık, gerçek I/Q verisiyle yapılır; donanım gerekmez. 6G ISAC planı <b>ikinci makale</b> olarak durur.</div>
+  <div class="tablo-kutu"><table>
+    <tr><th>Aday</th><th>Yenilik</th><th>Gerçek veri</th><th>6G bağı</th><th>Karar</th></tr>
+    <tr style="background:#e9f6ee"><td><b>A. Yeni sahada kalibre alarm eşiği</b></td><td>Orta: yöntem bilinen; jamming için bu ölçüm ve çözüm bulunamadı</td><td>Evet, açık</td><td>Zayıf–orta</td><td><b>1. makale</b></td></tr>
+    <tr><td>B. ISAC'ta iki gözün kalibre birleştirilmesi</td><td>Orta</td><td>Hayır (benzetim)</td><td>Güçlü</td><td>2. makale / dergi uzantısı</td></tr>
+    <tr><td>C. Sahte hedef savunmalarının kıyası</td><td>Orta: kıyas bulunamadı</td><td>Hayır</td><td>Güçlü</td><td>Önerilmedi: ağır iş, iki yakın çalışma okunamadı</td></tr>
+    <tr><td>D. Yeni sahte hedef savunması</td><td>Düşük: iki fikir de literatürde var</td><td>–</td><td>Güçlü</td><td>Bırakıldı</td></tr>
+  </table></div>
+
+  <h3>Neden A? Sorun gerçek veride ölçülmüş, çözümü denenmemiş</h3>
+  <div class="kart">
+    <b class="kucuk">Yanlış alarm oranı (yeşil çizgi: hedef %5)</b>
+    <div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Aynı ortam (mesaj başına)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:5.7%;background:#2E7D54;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%4</b></div><div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Başka ortama taşınan eşik (mesaj başına)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:54.3%;background:#c0392b;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%38</b></div><div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Aynı ortam (birleştirilmiş karar)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:5.7%;background:#2E7D54;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%4</b></div><div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Başka ortama taşınan eşik (birleştirilmiş)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:87.1%;background:#c0392b;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%61</b></div>
+    <div class="kucuk soluk">Kaynak: Huso vd., <a href="https://arxiv.org/abs/2611.08118" target="_blank" rel="noopener">arXiv:2611.08118</a>, ham I/Q otoenkoderi, "yüksek çok yol"dan "düşük çok yol"a. Ters yönde yanlış alarm %0'a iniyor: eşik bu kez gereğinden gevşek. Yazarlar "sahada yeniden kalibre edilmeli" diyor ama kaç örnek gerektiğini ölçmüyor.</div>
+  </div>
+
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün (projede)</h4><ul class="kucuk"><li>Eşik, Isolation Forest'ın sabit ayarından geliyor</li><li>Tek ortam, simülasyon verisi</li><li>Yanlış alarm için güvence yok</li></ul></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Makalede</h4><ul class="kucuk"><li>Eşik, yeni sahanın temiz kaydından kalibre edilir (conformal)</li><li>Gerçek ölçüm, birden çok ortam</li><li>"Hedef yanlış alarm için şu kadar saniye gerekir" tarifi</li><li>Kalibrasyona jammer karışırsa ne olduğu ve korunma</li></ul></div>
+  </div>
+
+  <h3>Kendiniz deneyin: makalenin sorusu <span class="rozet yeniden">öğretici oyuncak model</span></h3>
+  <div class="kart">
+    <div class="kontrol">
+      <label class="kucuk">Temiz kalibrasyon penceresi <select id="kN"><option>10</option><option>20</option><option>50</option><option>100</option><option selected>200</option><option>500</option><option>1000</option><option>3000</option></select></label>
+      <label class="kucuk">Ardışık pencereler <select id="kRho"><option value="0" selected>bağımsız</option><option value="0.9">benzer</option><option value="0.99">çok benzer</option></select></label>
+      <label class="kucuk">Hedef yanlış alarm <select id="kAlfa"><option value="0.05" selected>%5</option><option value="0.01">%1</option></select></label>
+    </div>
+    <div class="kontrol">
+      <label class="kucuk">Kalibrasyonda jammer açık kalan kısım <input type="range" id="kKir" min="0" max="20" step="1" value="0"> <span class="deger" id="kKirD"></span></label>
+      <label class="kucuk">Yeni sahanın eskisinden farkı <input type="range" id="kFark" min="-2" max="2" step="0.1" value="1.3"> <span class="deger" id="kFarkD"></span></label>
+    </div>
+    <canvas id="kHist" style="width:100%;height:190px"></canvas>
+    <div class="kucuk soluk" id="kEtkin" style="margin:4px 0"></div>
+    <div class="izgara" id="kSonuc" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px"></div>
+  </div>
+  <div class="ok-kutu"><b>Denenecek üç şey:</b> 200 bağımsız pencereyle hedef tutuyor · "çok benzer" seçince aynı 200 pencere yetmiyor · jammer payını %10 yapınca yanlış alarm düşük görünürken yakalama çöküyor.</div>
+  <div class="sari-kutu kucuk">Skorlar yapay (Gauss). Bunlar istatistikte bilinen etkilerdir, bulgu değildir. Makalenin işi, gerçek radyo kaydında bunların <b>ne kadar</b> olduğunu ölçmek ve bir tarif vermektir.</div>
+
+  <h3>Deneyler</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>#</th><th>Soru</th><th>Çıktı</th></tr>
+    <tr><td>A1</td><td>Eşik taşınınca yanlış alarm ne oluyor? (enerji eşiği, bugünkü Isolation Forest, küçük otoenkoder)</td><td>Ortam × ortam tablosu</td></tr>
+    <tr><td>A2</td><td>Yeni sahada kaç temiz pencere / saniye gerekiyor? Bitişik mi, zamana yayılmış mı?</td><td>Örnek sayısı – yanlış alarm eğrisi</td></tr>
+    <tr><td>A3</td><td>Zaman bağımlılığı güvenceyi ne kadar bozuyor? Blok bazlı kalibrasyon düzeltiyor mu?</td><td>Etkin örnek sayısı analizi</td></tr>
+    <tr><td>A4</td><td>Kalibrasyona %1–20 jammer karışırsa? Kırparak veya ön elemeyle korunulabiliyor mu?</td><td>Kirlenme – yakalama eğrisi</td></tr>
+    <tr><td>A5</td><td>Yeniden kalibrasyondan sonra yakalama ne kadar? Hiç görülmemiş (aldatıcı) saldırıda?</td><td>Sabit yanlış alarmda yakalama</td></tr>
+    <tr><td>A6</td><td>İkinci bir veri setinde aynı sonuç çıkıyor mu?</td><td>Tekrar tablosu</td></tr>
+  </table></div>
+
+  <h3>Veri (hepsi herkese açık)</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>Veri seti</th><th>İçerik</th><th>Boyut / lisans</th><th>Sınırı</th></tr>
+    <tr><td><b><a href="https://github.com/GiuliaFliescher/LEOSatelliteWeakJammingDetectionDataset" target="_blank" rel="noopener">Iridium uydu bağlantısı</a></b> (ana veri)</td><td>Ham I/Q; yüksek/düşük çok yol × sabit/hareketli; gürültü ve aldatıcı jamming</td><td>~1,8 GB (yalnız .mat ~0,7 GB), MIT</td><td>Az sayıda ortam; indirme henüz denenmedi</td></tr>
+    <tr><td><a href="https://zenodo.org/records/7119040" target="_blank" rel="noopener">Alhazbi iç mekân</a></td><td>Ham I/Q; sessiz, ton, Gauss; mesafe ve güç</td><td>118,5 GB (dosya ~3,5 GB, seçerek), CC BY 4.0</td><td>Tek ofis</td></tr>
+    <tr><td><a href="https://arxiv.org/abs/2608.15728" target="_blank" rel="noopener">WiFiSpectralJam</a></td><td>Spektral özet (I/Q değil); 3 konumda temiz kayıt</td><td>14,5 GB; lisansı doğrulanmadı</td><td>Jamming yalnız ekranlı odada</td></tr>
+  </table></div>
+
+  <h3>6 haftalık plan (tahmin: tek kişi, yarı zamanlı)</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>Hafta</th><th>İş</th><th>Devam şartı</th></tr>
+    <tr><td><b>1</b></td><td>Iridium verisini indir, oku; kendi dedektörümüzle bir ortamdan diğerine taşıma (A1)</td><td><b>En az bazı ortam çiftlerinde yanlış alarm hedefin 2 katını aşmalı.</b> Aşmıyorsa konu zayıf: dur.</td></tr>
+    <tr><td><b>2–3</b></td><td>A2 ve A3</td><td>Gerçek veride gereken süre, "bağımsız örnek" hesabından belirgin farklı mı? Fark yoksa makale basit kalır.</td></tr>
+    <tr><td>4</td><td>A4, A5</td><td></td></tr>
+    <tr><td>5</td><td>A6 (ikinci veri), tarama yinelenir</td><td></td></tr>
+    <tr><td>5–6</td><td>Yazım ve açık kod</td><td></td></tr>
+  </table></div>
+
+  <h3>Başlık, iddialar, riskler</h3>
+  <p><b>Çalışma başlığı:</b> <i>How Many Clean Seconds Does a New Site Need? Calibrating Physical-Layer Jamming Alarms Across Wireless Environments</i></p>
+  <div class="izgara g2">
+    <div class="ok-kutu" style="margin:0"><b>İddia edebileceklerimiz (sonuç desteklerse)</b><ul class="kucuk"><li>Gerçek veride eşik taşımanın yanlış alarma etkisinin ölçümü</li><li>Hedef yanlış alarm için gereken temiz kayıt süresi tarifi</li><li>Bağımlılık ve kirlenme altında davranış, basit bir korunma</li><li>Tekrarlanabilir açık kod</li></ul></div>
+    <div class="uyari-kutu" style="margin:0"><b>İddia etmeyeceklerimiz</b><ul class="kucuk"><li>"Yeni bir conformal yöntem"</li><li>"İlk jamming tespiti / ilk açık-küme"</li><li>"6G verisi": veriler Iridium ve Wi-Fi; 6G yalnız gerekçe (sahaya özgü ve karasal olmayan ağlar)</li><li>Gerçek ortamda her zaman geçerli güvence (güvence, veriler benzer dağılımlı kaldığı sürece)</li></ul></div>
+  </div>
+  <div class="sari-kutu kucuk"><b>Riskler:</b> hakem "yeniden kalibre etmek bariz" diyebilir (cevap: ne kadar, hangi koşulda, ne zaman başarısız) · Huso ekibi aynı deneyi kendisi yapabilir · ortam sayısı az · bağımlı veri için conformal yöntemler istatistik literatüründe var, önce okunmalı · taramada IEEE Xplore ve Scopus yok.</div>
+  <div class="not"><b>6G ana başlık olmak zorundaysa:</b> A'nın kalibrasyon yöntemi ISAC planına (aşağıda) taşınır: iki gözün skorları ayrı ayrı kalibre edilir, birleşik yanlış alarm hedefte tutulur. Daha güçlü 6G görünür ama yalnız benzetime dayanır. Hangisinin önce yazılacağına danışmanla karar verin.<br><span class="kucuk soluk">Ayrıntı: <code>docs/literatur/10_makale_yonu_taramasi/</code> ve <code>09_sahte_hedef_taramasi/</code>.</span></div>
+</section>
+
+<div class="sari-kutu" style="margin:28px 0 8px"><b>Buradan aşağısı 6G ISAC planıdır</b> ve artık <b>ikinci makale adayı</b>dır. Oradaki haftalar ve "yeni" kutuları o plana aittir.</div>
+
+<!-- ============================ 1 -->
+<section id="tek-bakis">
+  <div class="ust-etiket">1 · Tek bakışta</div>
+  <h2>Tüm sistem haritası</h2>
+  <p class="lead">Bir kutuya tıklayın: <b>bugün</b> ile <b>yarın</b> yan yana açılır; neden, nasıl, hangi dosyada ve hangi fazda yapılacağı görünür.</p>
+  <div class="sayi-kutu" id="sayilar"></div>
+  <div class="akis" id="akis"></div>
+  <div class="kart" id="kutuDetay"></div>
+  <details><summary>Hepsini tek tabloda gör (bugün → yarın)</summary>
+    <div class="kontrol" style="margin-top:10px"><span class="sekmeler" id="tabloSuz"></span></div>
+    <div class="tablo-kutu"><table id="ozetTablo"></table></div>
+  </details>
+</section>
+
+<!-- ============================ ISAC -->
+<section id="isac">
+  <div class="ust-etiket">★ Yeni eksen · <span class="etiket d-yeni">Yeni</span></div>
+  <h2>6G ISAC nedir, neden bu eksen?</h2>
+  <p class="lead"><b>ISAC</b> (Integrated Sensing and Communication): baz istasyonu <b>aynı sinyalle</b> hem veri gönderir hem de yankıları dinleyerek çevredeki nesnelerin mesafe ve hızını ölçer. ITU'nun 6G çerçevesinde (IMT-2030, ITU-R M.2160) altı kullanım senaryosundan biridir; o belgede "jamming" ifadesi geçmiyor.</p>
+  <div class="sahne"><svg viewBox="0 0 900 260" role="img" aria-label="ISAC sistemi: iki göz">
+    <defs><marker id="ik" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker></defs>
+    <rect x="30" y="90" width="170" height="80" rx="12" fill="#e8f0fa" stroke="#1f5fa8" stroke-width="2"/>
+    <text x="115" y="118" text-anchor="middle" font-weight="700" font-size="14">6G baz istasyonu</text>
+    <text x="115" y="138" text-anchor="middle" font-size="12" fill="#2E7D54" font-weight="700">👁 Algılama gözü</text>
+    <text x="115" y="156" text-anchor="middle" font-size="11" fill="#5b6b7c">yankı → mesafe-hız haritası</text>
+    <rect x="700" y="30" width="170" height="70" rx="12" fill="#f1e6fa" stroke="#7b3fb3" stroke-width="2"/>
+    <text x="785" y="58" text-anchor="middle" font-weight="700" font-size="14">Kullanıcı cihazı</text>
+    <text x="785" y="80" text-anchor="middle" font-size="12" fill="#7b3fb3" font-weight="700">👁 Haberleşme gözü</text>
+    <ellipse cx="640" cy="205" rx="62" ry="28" fill="#eef1f5" stroke="#5b6b7c" stroke-width="2"/>
+    <text x="640" y="209" text-anchor="middle" font-size="12">hareketli hedef</text>
+    <path d="M200,108 L698,66" stroke="#1f5fa8" stroke-width="2.4" marker-end="url(#ik)" fill="none"/>
+    <path d="M200,140 L578,197" stroke="#1f5fa8" stroke-width="2.4" marker-end="url(#ik)" fill="none"/>
+    <path d="M580,214 L202,162" stroke="#2E7D54" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#ik)" fill="none"/>
+    <text x="380" y="200" font-size="12" fill="#2E7D54">yankı</text>
+    <text x="430" y="72" font-size="12" fill="#1f5fa8">veri (aynı sinyal)</text>
+    <g transform="translate(430,118)"><circle r="24" fill="#fdecea" stroke="#c0392b" stroke-width="2"/><path d="M-9,-9 L9,9 M9,-9 L-9,9" stroke="#c0392b" stroke-width="3"/><text x="34" y="5" font-size="13" fill="#c0392b" font-weight="700">Jammer: nerede olduğuna göre bir göze ya da ikisine ulaşır</text></g>
+  </svg></div>
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün</h4><ul class="kucuk"><li>Yalnız "alıcı" bakışı</li><li>Algılama, hedef, yankı kavramı yok</li><li>Saldırılar yalnız haberleşmeyi bozar</li><li>6G'ye özgü bir şey yok</li></ul></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Yarın</h4><ul class="kucuk"><li>ISAC-OFDM: veri + yankı aynı sinyalden</li><li><b>İki göz:</b> haberleşme (I/Q, pilot) + algılama (mesafe-hız haritası)</li><li>Yeni saldırılar: sahte hedef, hız aldatma, algılama gürültüsü</li><li>Jammer'ın <b>konumu</b> deneyin bir değişkeni</li></ul></div>
+  </div>
+</section>
+
+<!-- ============================ İKİ GÖZ -->
+<section id="iki-goz">
+  <div class="ust-etiket">★ Etkileşimli · <span class="rozet yeniden">öğretici simülasyon</span></div>
+  <h2>İki göz demosu: kim görüyor, kim kaçırıyor?</h2>
+  <p class="lead">Bir saldırı seçin, jammer'ın hangi alıcıya ulaştığını değiştirin. Solda algılamanın gerçek OFDM-radar işlemiyle hesaplanan <b>mesafe-hız haritası</b>, sağda kullanıcı cihazının sembol takımyıldızı. Alarm eşikleri yalnız saldırısız sahnelerden belirlenir.</p>
+  <div class="kart">
+    <div class="kontrol"><span class="sekmeler" id="iTur"></span></div>
+    <div class="kontrol">
+      <label class="sec"><input type="checkbox" id="iGnb" checked> jammer baz istasyonuna (algılama) ulaşıyor</label>
+      <label class="sec"><input type="checkbox" id="iUe" checked> kullanıcıya (haberleşme) ulaşıyor</label>
+      <button class="btn ikincil" id="iYeni" type="button">Yeni sahne</button>
+    </div>
+    <div class="kontrol">
+      <label class="kucuk">Algılamada jammer/yankı gücü <input type="range" id="iJsA" min="-15" max="20" step="1" value="5"> <span class="deger" id="iJsAD"></span></label>
+      <label class="kucuk">Haberleşmede jammer/sinyal <input type="range" id="iJsH" min="-20" max="10" step="1" value="-6"> <span class="deger" id="iJsHD"></span></label>
+    </div>
+    <div class="izgara" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+      <div><b class="kucuk">Algılama gözü: mesafe-hız haritası</b><canvas id="rdCv" style="height:300px"></canvas></div>
+      <div><b class="kucuk">Haberleşme gözü: alınan semboller</b><canvas id="hbCv" style="height:230px;border:1px solid var(--cizgi);border-radius:8px"></canvas></div>
+    </div>
+    <div class="kucuk soluk" id="iAlt" style="margin:4px 0"></div>
+    <div class="izgara g3" id="iKarar" style="margin:8px 0"></div>
+    <div class="not" id="iAciklama"></div>
+    <div class="kontrol"><button class="btn" id="iSay" type="button">Bu ayarla 60 kez dene</button><span class="kucuk" id="iSayim"></span></div>
+  </div>
+  <div class="ok-kutu"><b>Demonun öğrettiği (60 denemede kendiniz kontrol edin):</b>
+    <ul class="kucuk" style="margin:6px 0 0 18px">
+      <li>Yalnız bir alıcıya ulaşan saldırıyı <b>en fazla o göz</b> görebilir (pilot-farkında saldırı yalnız baz istasyonuna ulaşırsa onu da kimse görmez). Bu durumda "birleştirme", basit bir VEYA kuralıdır; tek başına bulgu sayılmaz.</li>
+      <li>Pilot-farkında saldırı haberleşmede belirgin, algılamada neredeyse görünmezdir.</li>
+      <li><b>Sahte hedef ve hız aldatmayı iki göz de çoğunlukla kaçırır</b> (bu demoda yaklaşık her 10 sahnenin 8–9'unda). Tek antende gerçek hedeften ayırt edilemez. Bunun için düşündüğümüz iki savunma (iz tutarlılığı, ikinci baz istasyonu) literatürde zaten var; bu yüzden makalenin merkezi yapılmadı.</li>
+    </ul></div>
+  <div class="sari-kutu kucuk">Küçültülmüş ölçek (256 alt taşıyıcı, 128 sembol, 28 GHz, tek anten; self-interference ve kanal basitleştirilmiş). Sonuç değildir; fikri göstermek ve neyi ölçeceğimizi anlatmak içindir. Gerçek deneyde gürültü ve jammer güçleri doğrudan dB olarak tanımlanacak.</div>
+</section>
+
+<!-- ============================ ISAC YENİLİK -->
+<section id="isac-yenilik">
+  <div class="ust-etiket">★ Literatür · 26 Kasım 2026 taraması</div>
+  <h2>ISAC'ta yenilik durumu: dürüst hüküm</h2>
+  <div class="uyari-kutu"><b>"Haberleşme + algılama ile saldırı tespiti" genel fikir olarak yeni değil.</b> Yenilik düzeyi <b>orta</b>; "ilk" denmemeli. Savunulabilir olan dar bir <b>ölçüm katkısı</b>: eşli haberleşme-alıcısı ve mesafe-hız gözlemlerinde, saldırı ailesi saklanarak, <b>"birinin kaçırdığını diğeri yakalıyor mu, ikisi de neyi kaçırıyor"</b> sorusunu ölçen yayımlanmış bir çalışma bu aramalarda bulunamadı.</div>
+  <div class="tablo-kutu"><table>
+    <tr><th>İddia</th><th>Durum</th><th>Gerekçe</th></tr>
+    <tr><td>ISAC'ta jamming tespiti</td><td><span class="etiket d-gri" style="background:#fdecea;color:#a12b20">ÇAKIŞIYOR</span></td><td>Arcangeloni 2024, Meftah 2025/26, Li 2024, Kaya 2026</td></tr>
+    <tr><td>Bilinmeyen / açık-küme</td><td><span class="etiket d-gel">KISMEN</span></td><td>Yalnız-normal tespit var; Secure-ISAC kodunda "held-out" sınıf var</td></tr>
+    <tr><td>İki görüşün birleştirilmesi</td><td><span class="etiket d-gel">KISMEN</span></td><td>Meftah, Krayani, Iqbal 2026, Secure-ISAC. Geniş söylenirse <b>çakışıyor</b></td></tr>
+    <tr><td>Aile saklama + normalden kalibre eşik</td><td><span class="etiket d-gel">KISMEN</span></td><td>ISAC dışında CITADEL; ISAC'ta Secure-ISAC kodu</td></tr>
+    <tr><td>Açık veri / üreteç</td><td><span class="etiket d-gel">KISMEN</span></td><td>ISAC-FedNet, Secure-ISAC; eşli I/Q + mesafe-hız üreteci bu aramalarda bulunamadı</td></tr>
+  </table></div>
+  <h3>En yakın komşular</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>Çalışma</th><th>Ne yapıyor</th><th>Risk / fark</th></tr>
+    <tr><td><b><a href="https://github.com/yifanzhang369/Secure-ISAC" target="_blank" rel="noopener">Secure-ISAC</a></b> (GitHub, 15.09.2026)</td><td>OFDM-ISAC; haberleşme + radar + kamera; altı saldırı sınıfı; DeepSense 6G sahneleri üzerine sentezlenen saldırılar; açık-küme ve yalnız-normal eşik (ajan, kod dosyalarından)</td><td><b>En büyük risk.</b> Lisans ve yayımlanmış sonuç yok (depo ve README ✔ doğrulandı). Farkımız: kamerasız, etiketli saldırı gerektirmeyen, ham I/Q, "kurtarma / ikisi de kaçırdı" ölçümü, lisanslı üreteç.</td></tr>
+    <tr><td>Meftah vd. (DRCN 2025; IEEE Systems J. 2026)</td><td>ISAC çift tehdit jammer; haberleşmede SCF, algılamada zaman-frekans; federe, ikili denetimli</td><td>Açık-küme gelecek iş olarak yazılmış (tez)</td></tr>
+    <tr><td>Krayani vd. 2023 (arXiv:2302.00576)</td><td>RF + yörünge; normalden sapmayla jammer/GPS spoofer</td><td>Radar mesafe-hız haritası yok</td></tr>
+    <tr><td>Iqbal vd. (IEEE WCL 2026)</td><td>Haberleşme–algılama çapraz korelasyonuyla spoofer tespiti</td><td>Yalnız kayıt düzeyinde görüldü</td></tr>
+    <tr><td>Arcangeloni vd. 2024 (arXiv:2410.01632)</td><td>Yalnız algılama; VAE ile aldatıcı jamming</td><td>Tek görüş, tek jammer türü</td></tr>
+    <tr><td>Kaya vd. (OJ-COMS 2026), Bartoletti vd. (JSAC 2026)</td><td>ISAC'ta ham I/Q ile altı jamming mekanizması; haberleşmeyi bozmayan sahte hedef (OFDM replay)</td><td>İndirilemedi; <b>yazmadan önce okunmalı</b></td></tr>
+  </table></div>
+  <div class="not"><b>Hakemin soracağı:</b> "Birleştirme basit bir VEYA değil mi?" · "Sahte hedef iki gözde de görünmüyorsa ne öneriyorsunuz?" · "Secure-ISAC'tan farkınız?" · "Kullanıcıdan baz istasyonuna geri bildirim varsayımınız ne?" · "Tek antenli 28 GHz gerçekçi mi?"</div>
+  <div class="sari-kutu kucuk">Kaynaklar: <code>docs/literatur/08_isac_taramasi/</code> (<code>ISAC_YENILIK_TARAMASI.md</code>, <code>ISAC_TEKNIK_TEMEL.md</code>). IEEE/ACM tam metinleri okunamadı; örtüşme yargılarının bir kısmı özete dayanır.</div>
+</section>
+
+<!-- ============================ 2 -->
+<section id="neden">
+  <div class="ust-etiket">2 · Gerekçe</div>
+  <h2>Neden değiştiriyoruz? Bugünkü veri çok kolay</h2>
+  <p class="lead">Hedeflediğimiz dürüst test protokolünü <b>bugünkü veride denedim</b>: dedektör yalnızca normal veriyle eğitildi, eşik yalnızca normal veriden seçildi, yani her saldırı "hiç görülmemiş" sayıldı. <span class="rozet yeniden">ön ölçüm · yeniden üretilen veri</span></p>
+  <div class="uyari-kutu"><b>Çarpıcı sonuç:</b> yalnızca "sinyalin enerjisi arttı mı?" diye bakan <b>basit eşik</b> bile saldırıların %93-98'ini yakalıyor. Isolation Forest onu birkaç puan geçiyor; LOF ve Mahalanobis ondan iyi ya da eşit. Yani <b>bu veride makine öğrenmesinin katkısını gösteremiyoruz</b>; hakem bunu hemen görür.</div>
+  <div class="kontrol">
+    <span class="sekmeler" id="olcTemsil"></span><span class="sekmeler" id="olcFpr"></span>
+  </div>
+  <div class="kart"><canvas id="yontemCv" style="height:300px"></canvas>
+    <div class="lejant" id="yontemLej"></div>
+    <div class="kucuk soluk">Her saldırı için yakalama oranı (TPR). Eşik, hedef yanlış alarm oranına göre yalnızca normal veriden seçildi; bölme zaman sırasıyla yapıldı.</div></div>
+
+  <h3>Zorluk yalnızca çok zayıf jammer'da var</h3>
+  <div class="kart"><canvas id="ampCv" style="height:260px"></canvas>
+    <div class="kucuk soluk"><code>jammer_amp</code> 0,2'nin üstünde yakalama %93-100. Yalnızca 0,1'de tone ve sweep %15-19'a düşüyor. Bu yüzden hedefte jammer gücü <b>meşru sinyale göre dB olarak kalibre</b> edilecek ve zor bölge ayrıca raporlanacak.</div></div>
+</section>
+
+<!-- ============================ 3 -->
+<section id="fark">
+  <div class="ust-etiket">3 · Literatür</div>
+  <h2>Literatürden farkımız ne olacak? (ISAC komşuları dahil)</h2>
+  <p class="lead">En yakın yedi çalışmayla özellik özellik karşılaştırma. Mor satırlar: <b>hedefte bizde olup, bildiğimiz kadarıyla bu yedisinde doğrulayamadığımız</b> özellikler (“?” hücrelerde bulunuyor olabilir). Hücrenin üzerine gelin.</p>
+  <div class="tablo-kutu"><table class="matris" id="matris"></table></div>
+  <div class="lejant" style="margin-top:8px"><span style="cursor:default">✔ var</span><span style="cursor:default">◐ kısmen</span><span style="cursor:default">✖ yok</span><span style="cursor:default">? doğrulanamadı (okunamadı)</span></div>
+  <div class="sari-kutu"><b>Dikkat, dürüstçe:</b> (1) Tek tek özelliklerin çoğu literatürde var; farkımız <b>hepsini birlikte</b> yapmak. (2) Mor satır “kesin yok” demek değildir: yalnız bu yedi çalışma ve okuyabildiğimiz kadarı için geçerli. Hong'un tam metni okunamadı; Secure-ISAC koddur ve “?” hücreleri ayrıca incelenmeli. (3) "Biz (hedef)" sütunu <b>plandır</b>, henüz yapılmadı.</div>
+  <div class="ok-kutu"><b>Makalenin ana fikri:</b> "yeni bir model" ya da "ilk birleştirme" değil; <b>6G ISAC'ta haberleşme ve algılama gözlerinin hiç görülmemiş saldırıları ne kadar tamamladığını, neyi ikisinin de kaçırdığını</b> kalibre eşikle ve saldırı ailesi saklayarak ölçmek; sahte hedefleri açık bir sınır olarak raporlamak.</div>
+</section>
+
+<!-- ============================ 4 -->
+<section id="sinyal">
+  <div class="ust-etiket">4 · Veri üretimi</div>
+  <h2>Haberleşme sinyali ve saldırılar: bugün ve yarın</h2>
+  <p class="lead">Bir saldırı seçin. Solda <b>bugünkü sistem</b> (GNU Radio ile doğrulanmış model), sağda <b>planlanan OFDM sinyali</b>. Görüntü spektrogramdır: yatay zaman, dikey frekans, parlaklık güç.</p>
+  <div class="saldiri-grid" id="saldiriGrid"></div>
+  <div class="kart">
+    <div class="kontrol">
+      <label>Jammer / meşru sinyal gücü <input type="range" id="js" min="-15" max="20" step="1" value="3" style="width:230px"> <span class="deger" id="jsD"></span></label>
+      <button class="btn ikincil" id="yeniRast" type="button">Yeni rastgele</button>
+      <label class="sec"><input type="checkbox" id="jamGoster" checked> jammer'ın yerini <span style="color:#c0392b;font-weight:700">kırmızıyla</span> göster</label>
+    </div>
+    <div class="kucuk soluk">Güç, jammer'ın <b>vurduğu zaman ve frekansta</b> meşru sinyale oranıdır. Bu yüzden yalnızca birkaç taşıyıcıyı ya da anı hedefleyen saldırılar toplam enerjiyi çok az artırır.</div>
+    <div class="spek-ikili">
+      <div><b>BUGÜN</b> <span class="kucuk soluk">1 kHz ton, 32 kHz</span> <span class="rozet model">doğrulanmış model</span>
+        <div class="spek"><canvas id="spBugun" style="height:230px"></canvas><div class="yok-ortu" id="yokOrtu"></div></div>
+        <div class="kucuk" id="enBugun"></div></div>
+      <div><b>YARIN</b> <span class="kucuk soluk">OFDM, 64 alt taşıyıcı, pilot ve senkron blokları</span> <span class="rozet yeniden">tasarım taslağı</span>
+        <div class="spek"><canvas id="spYarin" style="height:230px"></canvas></div>
+        <div class="kucuk" id="enYarin"></div></div>
+    </div>
+    <div class="not" id="saldiriAciklama"></div>
+  </div>
+  <div class="sari-kutu kucuk">Sağdaki OFDM, ne yapacağımızı <b>göstermek için hazırlanmış bir taslaktır</b>: henüz projede yok, 5G NR uyumlu değil ("NR-benzeri") ve sonuç üretmek için kullanılmadı.</div>
+</section>
+
+<!-- ============================ 5 -->
+<section id="kanal">
+  <div class="ust-etiket">5 · Gerçekçilik</div>
+  <h2>Kanal ve jammer gücü</h2>
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün</h4><b>2 yollu sabit yansıma</b><canvas id="tapBugun" style="height:130px"></canvas><p class="kucuk">FIR <code>[1, 0.3+0.3j]</code>. Hiç değişmiyor; alıcı kusuru yok. Jammer gücü <code>jammer_amp</code> 0–2 (kaydırıcı, birimsiz).</p></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Yarın</h4><b>Çok yollu, değişen kanal + alıcı kusurları</b><canvas id="tapYarin" style="height:130px"></canvas><p class="kucuk">3GPP TDL-A/B/C tarzı profiller, Doppler, frekans kayması, IQ dengesizliği; her kayıtta farklı gerçekleşme. Güç <b>dB olarak kalibre</b>.</p></div>
+  </div>
+  <div class="kart">
+    <h4>Alıcı kusurlarını açıp kapatın: sinyal takımyıldızı (yarın)</h4>
+    <div class="kontrol">
+      <label class="sec"><input type="checkbox" class="kusur" id="kMulti" checked> çok yollu</label>
+      <label class="sec"><input type="checkbox" class="kusur" id="kCfo" checked> frekans kayması</label>
+      <label class="sec"><input type="checkbox" class="kusur" id="kIq"> IQ dengesizliği</label>
+      <label class="sec"><input type="checkbox" class="kusur" id="kGur" checked> gürültü</label>
+    </div>
+    <canvas id="takim" style="height:260px;max-width:340px"></canvas>
+    <div class="kucuk soluk">Basitleştirilmiş gösterim. Modelin bu bozulmalara rağmen çalışması ve eşiğin kaymaması makalenin ölçeceği şeylerden biri.</div>
+  </div>
+</section>
+
+<!-- ============================ 6 -->
+<section id="model">
+  <div class="ust-etiket">6 · Karar</div>
+  <h2>Model ve eşik: bugün ve yarın</h2>
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün</h4><ul class="kucuk"><li>10 öznitelik, <b>yalnızca I</b> (Q atılıyor)</li><li>Aşama 1: Isolation Forest (+ RF karşılaştırma)</li><li>Aşama 2: Random Forest ile tür</li><li>Eşik: <code>contamination = 0.05</code> sabit</li><li>Baz çizgi: yok</li></ul></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Yarın</h4><ul class="kucuk"><li><b>I ve Q birlikte</b> + spektral öznitelikler</li><li>Aşama 1: birden çok dedektör adayı, en iyisi gerekçeli seçilir</li><li>Aşama 2: tür; bilinmeyen için <b>"bilmiyorum" seçeneği</b></li><li>Eşik: yalnızca normal veriden, <b>hedef yanlış alarmla</b></li><li><b>Baz çizgiler:</b> enerji eşiği, EIF, LOF, OCSVM, Mahalanobis, otoenkoder, Deep SVDD, max-logit, OpenMax, Hong-tipi DT→IF</li></ul></div>
+  </div>
+  <h3>Eşiği oynatın: yanlış alarm ve yakalama birlikte nasıl değişiyor? <span class="rozet yeniden">ön ölçüm · bugünkü veri</span></h3>
+  <div class="kart">
+    <div class="kontrol">
+      <span class="sekmeler" id="esikSinif"></span>
+      <label>Hedef yanlış alarm <input type="range" id="fpr" min="0" max="100" step="1" value="55" style="width:200px"> <span class="deger" id="fprD"></span></label>
+    </div>
+    <canvas id="skorCv" style="height:240px"></canvas>
+    <div id="esikSonuc" class="kucuk"></div>
+    <div class="kucuk soluk">Yeşil: normal pencerelerin anomali skorları; renkli: saldırı. Kesikli çizgi eşik, yalnızca <b>ayrı bir normal kalibrasyon kümesinden</b> hesaplanır; saldırı verisine bakılmaz. Hedefte bu eşiğin <b>başka kayıtta ne kadar kaydığı</b> da raporlanacak.</div>
+  </div>
+</section>
+
+<!-- ============================ 7 -->
+<section id="protokol">
+  <div class="ust-etiket">7 · Test</div>
+  <h2>Test protokolü: "hiç görmediğim saldırı" dürüstçe nasıl ölçülür?</h2>
+  <p class="lead">Bugün resmî sonuçta yalnızca <b>pulse</b> saklanıyor. Hedefte her <b>tür</b> sırayla, ayrıca her <b>aile</b> bütün olarak saklanacak. Bir aileye tıklayıp saklayın.</p>
+  <div class="saldiri-grid" id="aileGrid"></div>
+  <div class="kart" id="aileSonuc"></div>
+
+  <h3>Veri nasıl bölünecek?</h3>
+  <div class="izgara g2">
+    <div class="kart" style="margin:0"><span class="etiket d-gri">Bugün</span> <b>Rastgele pencere bölmesi</b><div class="bloklar" id="blokBugun"></div><p class="kucuk">Test penceresinin hemen yanındaki pencere eğitimde olabiliyor; hepsi tek kayıttan. Sonuç iyimser çıkabilir.</p></div>
+    <div class="kart" style="margin:0"><span class="etiket d-yeni">Yeni</span> <b>Kayıt / kanal bazlı bölme</b><div class="bloklar" id="blokYarin"></div><p class="kucuk">Test, eğitimde hiç görülmemiş kayıt ve kanal koşulundan gelir. Literatürde bu yapılınca başarı %97'den %22'ye düşebiliyor (Heublein 2026, GNSS).</p></div>
+  </div>
+  <div class="lejant"><span style="cursor:default"><i style="background:#1f5fa8"></i>eğitim</span><span style="cursor:default"><i style="background:#e8a33d"></i>kalibrasyon (yalnız normal)</span><span style="cursor:default"><i style="background:#c0392b"></i>test</span></div>
+</section>
+
+<!-- ============================ 8 -->
+<section id="zaman">
+  <div class="ust-etiket">8 · <span class="etiket d-yeni">Yeni</span></div>
+  <h2>Zaman içinde karar: saldırı öbek öbek gelir</h2>
+  <p class="lead">Bugün her 32 ms'lik pencere <b>tek başına</b> değerlendiriliyor. Yarın, art arda gelen kanıtı biriktiren bir karar (CUSUM) eklenecek. İki yöntem <b>aynı yanlış alarm düzeyine</b> ayarlanarak karşılaştırılır.</p>
+  <div class="not"><b>Beklenen kazanç (bu öğretici simülasyonda):</b> asıl fark, zayıf saldırıda <b>alarmın saldırı boyunca açık kalmasıdır</b> (tek pencerede alarm yanıp söner). En az bir kez yakalanan saldırı sayısı ise çok az artar. Gerçek veride ölçülmeden iddia edilmeyecek.</div>
+  <div class="kart">
+    <div class="kontrol">
+      <label>Saldırının gücü (zayıf ↔ güçlü) <input type="range" id="mu" min="0.3" max="4" step="0.1" value="1.3" style="width:150px"> <span class="deger" id="muD"></span></label>
+      <span class="sekmeler" id="cusumFa"></span>
+      <button class="btn ikincil" id="cusumYeni" type="button">Yeni senaryo</button>
+    </div>
+    <canvas id="cusumCv" style="height:260px"></canvas>
+    <div class="tablo-kutu" style="margin-top:8px"><table id="cusumTablo"></table></div>
+    <div class="kucuk soluk">Öğretici yapay skorlar (gerçek veri değil). Pembe alanlar saldırının açık olduğu zamanlar (Markov zinciri). Gerçek çalışmada skorlar dedektörden gelecek ve gecikme ile yanlış alarm birlikte raporlanacak.</div>
+  </div>
+</section>
+
+<!-- ============================ 9 -->
+<section id="gercek">
+  <div class="ust-etiket">9 · Doğrulama</div>
+  <h2>Simülasyondan gerçeğe: üç basamak</h2>
+  <div class="izgara g3">
+    <div class="kart" style="margin:0;border-top:5px solid var(--gel)"><span class="etiket d-gel">Geliştirilecek</span><h4>1. Gerçekçi simülasyon</h4><p class="kucuk">OFDM + çok yollu değişen kanal + kalibre güç. GNU Radio/Python. <b>Donanım gerekmez.</b></p></div>
+    <div class="kart" style="margin:0;border-top:5px solid var(--yeni)"><span class="etiket d-yeni">Yeni</span><h4>2. Başkasının gerçek verisi</h4><p class="kucuk">Açık veri setiyle test. Örn. Alhazbi 2023: gerçek I/Q, 900 MHz, 1 Msps; <b>yalnızca ton ve Gauss jammer</b> (sweep, darbe, reaktif yok). <b>Donanım gerekmez.</b></p></div>
+    <div class="kart" style="margin:0;border-top:5px solid var(--yeni)"><span class="etiket d-yeni">Yeni · isteğe bağlı</span><h4>3. Kendi ölçümümüz (SDR)</h4><p class="kucuk">Verici + jammer + alıcı (USRP veya benzeri), kapalı/ekranlı ortamda kablolu ölçüm. En güçlü kanıt. <b>Donanım ve izin gerekir.</b></p></div>
+  </div>
+  <div class="uyari-kutu"><b>Yasal uyarı:</b> havadan jamming yayını çoğu ülkede yasa dışıdır; Türkiye için jammer'a özgü maddeyi bu taramada doğrulayamadım. SDR deneyi düşünülürse <b>yalnızca kablolu (zayıflatıcılı) veya ekranlı kafes</b> düzeniyle ve üniversite/BTK onayı teyit edilerek yapılmalıdır.</div>
+</section>
+
+<!-- ============================ 10 -->
+<section id="yol">
+  <div class="ust-etiket">10 · Plan</div>
+  <h2>Yol haritası: hangi sırayla, ne kadar sürede?</h2>
+  <p class="lead">Süreler tahmindir (tek kişi, yarı zamanlı). Bir satıra tıklayın, görevleri işaretleyin; işaretler bu tarayıcıda saklanır.</p>
+  <div class="cizelge"><div class="gantt" id="gantt"></div></div>
+  <div class="kucuk soluk">Sütunlar hafta (1–22). Taralı çubuk: isteğe bağlı iş. <b>P0 bir git/gitme kapısıdır.</b></div>
+  <div class="kart"><b>Genel ilerleme</b> <span class="kucuk soluk" id="ilerYazi"></span><div class="ilerleme" style="margin-top:6px"><i id="ilerBar"></i></div></div>
+  <div class="kart" id="fazDetay"></div>
+</section>
+
+<!-- ============================ 11 -->
+<section id="dosya">
+  <div class="ust-etiket">11 · Kod</div>
+  <h2>Kodda ne değişecek?</h2>
+  <div class="izgara g2">
+    <div class="kart" style="margin:0"><h4>Bugün</h4><div class="agac">gnuradio/            5 şema (1 kHz ton)
+notebooks/           tek notebook (her şey içinde)
+src/ogrenme/         öğrenme adımları
+src/veri_uretimi/    Python yapay veri
+scripts/             rapor betikleri
+data/                CSV'ler</div></div>
+    <div class="kart" style="margin:0"><h4>Hedef</h4><div class="agac" id="hedefAgac"></div></div>
+  </div>
+</section>
+
+<!-- ============================ 12 -->
+<section id="makale">
+  <div class="ust-etiket">12 · Çıktı</div>
+  <h2>Makalede ne olacak?</h2>
+  <p><b>Çalışma başlığı:</b> <i>Which Eye Misses the Jammer? Unknown-Attack Detection in 6G ISAC from Communication and Sensing Observations</i></p>
+  <div class="tablo-kutu"><table id="deneyTablo"></table></div>
+  <div class="izgara g2" style="margin-top:14px">
+    <div class="ok-kutu" style="margin:0"><b>İddia edeceklerimiz (sonuçlar desteklerse)</b><ul class="kucuk"><li>Haberleşme ve algılama gözlerinin saldırı ailesi × güç × konum bazında <b>tamamlayıcılık ölçümü</b> ("kurtarma" ve "ikisi de kaçırdı" oranları)</li><li>Saldırı ailesi saklanan, eşiği yalnız normalden kalibre edilen protokol</li><li>Eşli I/Q + mesafe-hız verisi üreten açık, lisanslı üreteç</li><li>Sahte hedeflerin açık sınır olarak dürüstçe raporlanması</li></ul></div>
+    <div class="uyari-kutu" style="margin:0"><b>İddia ETMEYECEKLERİMİZ</b><ul class="kucuk"><li>"ISAC'ta ilk jamming tespiti" ya da "ilk iki görüş birleştirmesi"</li><li>"İlk açık-küme jamming çalışması"</li><li>"Isolation Forest ile hibrit mimari yeni"</li><li>"5G NR uyumlu" ("NR-benzeri" diyeceğiz)</li><li>Yalnız simülasyonla "gerçek dünyada çalışır"</li></ul></div>
+  </div>
+</section>
+
+<!-- ============================ 13 -->
+<section id="risk">
+  <div class="ust-etiket">13 · Risk</div>
+  <h2>Ne ters gidebilir, ne yapacağız?</h2>
+  <div class="tablo-kutu"><table id="riskTablo"></table></div>
+</section>
+
+<!-- ============================ 14 -->
+<section id="karar">
+  <div class="ust-etiket">14 · Başlamadan</div>
+  <h2>Sizden gerekenler ve ilk adım</h2>
+  <ol class="sik">
+    <li><b>Donanım:</b> USRP veya benzeri SDR erişimi var mı? (9. bölümdeki 3. basamak buna bağlı.)</li>
+    <li><b>Hedef:</b> konferans/atölye bildirisi mi (P0 dahil ~19 hafta) yoksa dergi mi (~22 hafta)?</li>
+    <li><b>Dalga biçimi:</b> kendi OFDM'imiz yeterli mi, MATLAB 5G Toolbox lisansı var mı?</li>
+    <li><b>Ekip:</b> Senanur ile birlikte mi, kim hangi fazı alıyor?</li>
+    <li><b>Okunacaklar:</b> Hong 2023, Chong 2026 ve "Holding the Line" (okunamadı; farkımız bunlara bağlı).</li>
+    <li><b>Depo:</b> GitHub deposu herkese açık; yayımlanmamış plan için gizli yapılması önerilir.</li>
+  </ol>
+  <div class="ok-kutu"><b>İlk adım artık yukarıdaki 1. makalenin 1. haftasıdır</b> (Iridium verisiyle eşik taşıma denemesi). Veriyi indirmem için onayınız gerekiyor. ISAC'ın P0 denemesi bundan sonraya kalır.</div>
+  <footer>Bu rapor <code>scripts/gelistirme/</code> betikleriyle üretildi. "Hedef" olarak yazılanlar plandır, henüz uygulanmadı. Ön ölçümler yeniden üretilen veride yapıldı. Literatür karşılaştırması <code>docs/literatur_analizi_6g_makale_stratejisi.html</code> raporuna dayanır.</footer>
+</section>
+
+</main>
+</div>
+<div id="ipucu"></div>
+<script>
+/*@@SIM@@*/
+</script>
+<script>
+/*@@ISAC@@*/
+</script>
+<script>
+var OLC = @@OLC@@;
+/*@@JS@@*/
+</script>
+<script>
+/*@@ISACUI@@*/
+</script>
+<script>
+/*@@KAL@@*/
+</script>
+</body>
+</html>

@@ -15,6 +15,21 @@ Bu klasör, projeyle ilgili makaleleri konuya göre toplar. Beş ayrı tarama ya
 - **İkinci tur** (`07_ikinci_tur_komsu_calismalar/`): Xu 2005 dahil 10 kayıt eklendi; birleşik tablo 129 kayıt. Kapalı erişimli ve okunamayanlar: **Hong, Kim, Lee 2023** (DOI 10.1109/LCOMM.2023.3275694), **Chong vd. 2026** (DOI 10.1109/ICCWorkshops63917.2026.11586537), Kurma vd. 2026 (embargolu), "Holding the Line" (Virginia Tech).
 - Ajanlar çoğu makaleyi **kısmen** okudu; bir sayıyı atıf yapmadan önce PDF'ten doğrulayın.
 
+## 6G ISAC taraması (`08_isac_taramasi/`, 26 Kasım 2026)
+
+- `ISAC_YENILIK_TARAMASI.md`: "haberleşme + algılama ile saldırı tespiti" genel fikir olarak **yeni değil**; savunulabilir olan dar bir ölçüm katkısı. En yakın risk: [Secure-ISAC](https://github.com/yifanzhang369/Secure-ISAC) kod deposu.
+- `ISAC_TEKNIK_TEMEL.md`: ISAC-OFDM sinyal modeli, algılama saldırıları ve önerilen deneme parametreleri.
+- `INCELEME_08a.md`, `matris_08a.json`: 8 kayıt. 10 açık erişimli PDF (depoya girmez).
+- Bu 8 kayıt henüz birleşik matrise eklenmedi; aşağıdaki sayılar yalnız 01–07 klasörlerini kapsar.
+
+## Sahte hedef savunması taraması (`09_sahte_hedef_taramasi/`, 27 Kasım 2026)
+
+- `SAHTE_HEDEF_TARAMASI.md`: iz tutarlılığı ve ikinci baz istasyonu fikirleri **yeni değil**. Önerilen yön: mevcut savunmaların aynı koşullarda kıyaslanması.
+
+## Makale yönü taraması (`10_makale_yonu_taramasi/`, 27 Kasım 2026)
+
+- `MAKALE_YONU_TARAMASI.md`: dört aday yan yana. Önerilen 1. makale: **yeni sahada kalibre alarm eşiği** (açık gerçek veriyle); ISAC planı 2. makale adayı.
+
 ## Klasör haritası
 
 | Klasör | Konu | PDF |

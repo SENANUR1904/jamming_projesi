@@ -22,3 +22,5 @@ scripts/rapor_verisi/cikti/
 
 # Literatür PDF'leri telifli olabilir: depoya gönderilmez (KAYNAKLAR.md listeleri gönderilir)
 docs/literatur/**/*.pdf
+scripts/gelistirme/cikti/
+scripts/makale_kapi/cikti/

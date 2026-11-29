@@ -1,0 +1,324 @@
+[
+ {
+  "dosya": "2026_meftah_fl-jamming-detection-isac-thesis",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Meftah 2026",
+  "baslik": "Federated learning empowered reliable jamming detection in the context of heterogeneous wireless ad-hoc networks",
+  "yil": 2026,
+  "tur": "yontem",
+  "problem": "SAG-ISAC'ta haberleşme ve algılamayı hedefleyen çift tehdit jammer'ın dağıtık tespiti.",
+  "veri_kaynagi": "simulasyon",
+  "sinyal": [
+   "spektrogram",
+   "diger"
+  ],
+  "jammer_turleri": [
+   "akilli_adaptif",
+   "diger"
+  ],
+  "yontem": "SCF+TFD, ViT, federe + DQL ağırlık",
+  "model_ailesi": [
+   "derin_ogrenme",
+   "pekistirmeli"
+  ],
+  "asama": "tespit",
+  "acik_kume": "hayir",
+  "ag_nesli": [
+   "6g",
+   "uav",
+   "uydu"
+  ],
+  "alti_g_ozellikleri": [
+   "isac",
+   "ntn"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "evet",
+  "kanal_modeli": "evet",
+  "ana_sonuc": "Birleşik SCF+TFD model tek temsillerden iyi (şekil; sayı okunaksız)",
+  "sinirlilik": "İkili denetimli; open-set gelecek iş; yalnız simülasyon",
+  "biz_yakinlik": 4,
+  "biz_iliski": "rakip",
+  "okuma": "kismi",
+  "guven": "yuksek"
+ },
+ {
+  "dosya": "2023_krayani_isac-gps-spoofing-jamming-detection-v2x",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Krayani 2023",
+  "baslik": "Integrated Sensing and Communication for Joint GPS Spoofing and Jamming Detection in Vehicular V2X Networks",
+  "yil": 2023,
+  "tur": "yontem",
+  "problem": "V2X'te jammer ve GPS spoofer'ın RF+yörünge ile birlikte tespiti.",
+  "veri_kaynagi": "simulasyon",
+  "sinyal": [
+   "diger",
+   "ozellik_vektoru"
+  ],
+  "jammer_turleri": [
+   "diger"
+  ],
+  "yontem": "Coupled GDBN, normalden sapma",
+  "model_ailesi": [
+   "istatistiksel_esik",
+   "anomali_denetimsiz"
+  ],
+  "asama": "tespit_ve_siniflandirma",
+  "acik_kume": "kismi",
+  "ag_nesli": [
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "evet",
+  "kanal_modeli": "belirtilmemis",
+  "ana_sonuc": "Jammer tespit olasılığı 1'e yakın (20-40 dBm)",
+  "sinirlilik": "İki araç; radar range-Doppler yok",
+  "biz_yakinlik": 3,
+  "biz_iliski": "benzer",
+  "okuma": "kismi",
+  "guven": "orta"
+ },
+ {
+  "dosya": "2025_keskin_multi-domain-security-6g-isac",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Keskin 2025",
+  "baslik": "Multi-Domain Security for 6G ISAC: Challenges and Opportunities in Transportation",
+  "yil": 2025,
+  "tur": "derleme",
+  "problem": "ISAC'a özgü güvenlik açıkları ve alanlar arası savunma çerçevesi.",
+  "veri_kaynagi": "yok",
+  "sinyal": [],
+  "jammer_turleri": [
+   "diger"
+  ],
+  "yontem": "Vizyon + iki vaka çalışması",
+  "model_ailesi": [
+   "diger"
+  ],
+  "asama": "derleme",
+  "acik_kume": "hayir",
+  "ag_nesli": [
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac",
+   "ris"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "belirtilmemis",
+  "kanal_modeli": "belirtilmemis",
+  "ana_sonuc": "ISAC ölçümleriyle çapraz kontrol önerisi; PLA karmaşıklığı ~%50",
+  "sinirlilik": "Jamming tespiti deneyi yok",
+  "biz_yakinlik": 3,
+  "biz_iliski": "destekleyici",
+  "okuma": "kismi",
+  "guven": "orta"
+ },
+ {
+  "dosya": "2026_farzanullah_ood-detection-wireless-fm-isac",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Farzanullah 2026",
+  "baslik": "Out-of-Distribution Detection in Wireless Multimodal Foundation Models for 6G ISAC",
+  "yil": 2026,
+  "tur": "yontem",
+  "problem": "Çok kipli kablosuz temel modelde ortam OOD tespiti.",
+  "veri_kaynagi": "simulasyon",
+  "sinyal": [
+   "diger"
+  ],
+  "jammer_turleri": [],
+  "yontem": "BS prototipleri + sıcaklık ölçekli skor",
+  "model_ailesi": [
+   "derin_ogrenme"
+  ],
+  "asama": "tespit",
+  "acik_kume": "kismi",
+  "ag_nesli": [
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac",
+   "ai_yerel"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "belirtilmemis",
+  "kanal_modeli": "evet",
+  "ana_sonuc": "AUROC 0.8824, FPR95 0.46; CSI-only ~0.67, görüntü ~0.83",
+  "sinirlilik": "Saldırı değil ortam kayması",
+  "biz_yakinlik": 2,
+  "biz_iliski": "yontem_odunc",
+  "okuma": "kismi",
+  "guven": "orta"
+ },
+ {
+  "dosya": "2025_shui_ris-spoofing-detection-isac",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Shui 2025",
+  "baslik": "Analysis and Detection of RIS-based Spoofing in Integrated Sensing and Communication (ISAC)",
+  "yil": 2025,
+  "tur": "savunma",
+  "problem": "Kötücül RIS ile algılama spoofing'i ve sahte yörünge tespiti.",
+  "veri_kaynagi": "simulasyon",
+  "sinyal": [
+   "ozellik_vektoru"
+  ],
+  "jammer_turleri": [
+   "akilli_adaptif",
+   "diger"
+  ],
+  "yontem": "STL nöro-sembolik, yalnız normal yörünge",
+  "model_ailesi": [
+   "diger"
+  ],
+  "asama": "tespit",
+  "acik_kume": "kismi",
+  "ag_nesli": [
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac",
+   "ris",
+   "thz_mmwave"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "belirtilmemis",
+  "kanal_modeli": "evet",
+  "ana_sonuc": "%74.17 doğruluk; kıyasa göre +%53.34",
+  "sinirlilik": "Tek saldırı ailesi; haberleşme görüşüyle birleştirme yok",
+  "biz_yakinlik": 3,
+  "biz_iliski": "benzer",
+  "okuma": "kismi",
+  "guven": "orta"
+ },
+ {
+  "dosya": "2026_natanzi_physical-sensing-verification-isac-spoofing",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Natanzi 2026",
+  "baslik": "Physical Sensing Verification for Cognitive ISAC against UAV Spoofing via Digital Twins",
+  "yil": 2026,
+  "tur": "savunma",
+  "problem": "Replay ile sahte drone'u dijital ikiz duvar yankısıyla doğrulama.",
+  "veri_kaynagi": "simulasyon",
+  "sinyal": [
+   "diger"
+  ],
+  "jammer_turleri": [
+   "diger"
+  ],
+  "yontem": "DT tahmini + ön-kayıtlı eşikler",
+  "model_ailesi": [
+   "istatistiksel_esik"
+  ],
+  "asama": "tespit",
+  "acik_kume": "hayir",
+  "ag_nesli": [
+   "5g",
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac"
+  ],
+  "acik_veri_veya_kod": "evet",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "evet",
+  "kanal_modeli": "evet",
+  "ana_sonuc": "Aktif prob replay kabulü %5.3; pasif kontrol 0; AUC 1.000",
+  "sinirlilik": "Tek antenli relay; statik hedef; haberleşme yok",
+  "biz_yakinlik": 2,
+  "biz_iliski": "destekleyici",
+  "okuma": "kismi",
+  "guven": "yuksek"
+ },
+ {
+  "dosya": "2025_aman_pls-isac-survey",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Aman 2025",
+  "baslik": "Integrating Communication, Sensing, and Security: Progress and Prospects of PLS in ISAC Systems",
+  "yil": 2025,
+  "tur": "derleme",
+  "problem": "ISAC fiziksel katman güvenliği derlemesi.",
+  "veri_kaynagi": "yok",
+  "sinyal": [],
+  "jammer_turleri": [
+   "diger"
+  ],
+  "yontem": "Derleme",
+  "model_ailesi": [
+   "diger"
+  ],
+  "asama": "derleme",
+  "acik_kume": "hayir",
+  "ag_nesli": [
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac",
+   "ris",
+   "thz_mmwave",
+   "otfs"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "belirtilmemis",
+  "kanal_modeli": "belirtilmemis",
+  "ana_sonuc": "Algılamaya aktif saldırılara karşı mekanizmalar açık problem",
+  "sinirlilik": "Jamming tespiti ana odak değil",
+  "biz_yakinlik": 2,
+  "biz_iliski": "arka_plan",
+  "okuma": "kismi",
+  "guven": "orta"
+ },
+ {
+  "dosya": "2026_thapa_isac-security-taxonomy",
+  "klasor": "08_isac_taramasi",
+  "kisa": "Thapa 2026",
+  "baslik": "Security in the Era of Perceptive Networks: A Comprehensive Taxonomic Framework for ISAC Security",
+  "yil": 2026,
+  "tur": "derleme",
+  "problem": "ISAC güvenlik taksonomisi.",
+  "veri_kaynagi": "yok",
+  "sinyal": [],
+  "jammer_turleri": [
+   "diger"
+  ],
+  "yontem": "Derleme",
+  "model_ailesi": [
+   "diger"
+  ],
+  "asama": "derleme",
+  "acik_kume": "hayir",
+  "ag_nesli": [
+   "6g"
+  ],
+  "alti_g_ozellikleri": [
+   "isac",
+   "ris"
+  ],
+  "acik_veri_veya_kod": "belirtilmemis",
+  "gnu_radio_sdr": "hayir",
+  "markov_jammer": "hayir",
+  "snr_jnr_degisimi": "belirtilmemis",
+  "kanal_modeli": "belirtilmemis",
+  "ana_sonuc": "RDM+CSI üzerinde CNN anomali tespitini savunma olarak anıyor",
+  "sinirlilik": "Jamming tespiti ayrıntısı zayıf",
+  "biz_yakinlik": 2,
+  "biz_iliski": "arka_plan",
+  "okuma": "kismi",
+  "guven": "orta"
+ }
+]

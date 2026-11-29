@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamming Makale Planı</title>
+<style>
+:root{
+  --bg:#f5f7fa; --kart:#ffffff; --yazi:#1c2733; --soluk:#5b6b7c; --cizgi:#dde3ea;
+  --vurgu:#1f5fa8; --vurgu2:#0f3d73; --acik:#e8f0fa;
+  --normal:#2E7D54; --constant:#C0392B; --tone:#8E44AD; --sweep:#2980B9; --pulse:#E67E22;
+  --iq-i:#1f5fa8; --iq-q:#d0453a;
+  --r:12px; --golge:0 1px 2px rgba(20,35,55,.06),0 4px 14px rgba(20,35,55,.06);
+  --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.65 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--vurgu)}
+code,.mono{font-family:var(--mono);font-size:.9em;background:#eef2f7;padding:.1em .35em;border-radius:4px}
+pre{background:#0f1c2b;color:#e6edf5;padding:14px 16px;border-radius:10px;overflow:auto;font:13px/1.55 var(--mono)}
+pre code{background:none;padding:0;color:inherit}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.75rem;margin-top:0}
+h3{font-size:1.2rem;margin-top:1.6em}
+p{margin:.5em 0 1em}
+.kapsayici{display:flex;max-width:1380px;margin:0 auto}
+nav.yan{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:250px;flex:none;padding:22px 14px 22px 22px;border-right:1px solid var(--cizgi);background:#fff}
+nav.yan .marka{font-weight:700;font-size:.95rem;color:var(--vurgu2);margin-bottom:14px;line-height:1.3}
+nav.yan a{display:block;padding:6px 10px;margin:1px 0;border-radius:8px;color:var(--soluk);text-decoration:none;font-size:.9rem;border-left:3px solid transparent}
+nav.yan a:hover{background:var(--acik);color:var(--vurgu2)}
+nav.yan a.aktif{background:var(--acik);color:var(--vurgu2);font-weight:600;border-left-color:var(--vurgu)}
+nav.yan .num{display:inline-block;width:1.6em;color:#9aa9b8;font-variant-numeric:tabular-nums}
+main{flex:1;min-width:0;padding:0 32px 80px}
+section{padding:54px 0 10px;border-bottom:1px solid var(--cizgi)}
+section:last-of-type{border-bottom:none}
+.ust-etiket{font:600 .78rem/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--vurgu);margin-bottom:8px}
+.lead{font-size:1.1rem;color:#33475b;max-width:78ch}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:var(--golge);padding:18px 20px;margin:14px 0}
+.kart h3,.kart h4{margin-top:0}
+.izgara{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){nav.yan{display:none}main{padding:0 16px 60px}.g2,.g3{grid-template-columns:1fr}}
+.soluk{color:var(--soluk)}
+.kucuk{font-size:.86rem}
+.rozet{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--acik);color:var(--vurgu2);vertical-align:middle;margin-left:6px;white-space:nowrap}
+.rozet.gr{background:#e3f4ea;color:#1c6b43}.rozet.model{background:#fdf0dd;color:#8a5a12}.rozet.resmi{background:#e8eefb;color:#2a4a9a}.rozet.yeniden{background:#f3e8fa;color:#6c2f93}
+.not{border-left:4px solid var(--vurgu);background:var(--acik);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:.95rem}
+.not.uyari{border-left-color:#d98a1d;background:#fff6e6}
+.not.bulgu{border-left-color:#c0392b;background:#fdecea}
+.not.ok{border-left-color:#2E7D54;background:#e9f6ee}
+/* hero */
+.hero{padding:56px 0 34px;border-bottom:1px solid var(--cizgi)}
+.hero h1{font-size:2.5rem;margin:6px 0 10px;color:var(--vurgu2);letter-spacing:-.01em}
+.hero .alt{font-size:1.2rem;color:#40566d;max-width:70ch}
+.istat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+@media(max-width:900px){.istat{grid-template-columns:repeat(2,1fr)}}
+.istat div{background:#fff;border:1px solid var(--cizgi);border-radius:var(--r);padding:14px 16px;box-shadow:var(--golge)}
+.istat b{display:block;font-size:1.9rem;color:var(--vurgu2);line-height:1.1;font-variant-numeric:tabular-nums}
+.istat span{font-size:.85rem;color:var(--soluk)}
+.sahne{background:#fff;border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:var(--golge);margin-top:24px;padding:6px 10px}
+.sahne svg{width:100%;height:auto;display:block}
+@keyframes dalga{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(1.5)}}
+.dalga{transform-box:fill-box;transform-origin:center;animation:dalga 2.4s ease-out infinite}
+.dalga.d2{animation-delay:.8s}.dalga.d3{animation-delay:1.6s}
+.jam .dalga{animation-duration:1.5s}
+/* kontroller */
+.kontrol{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0 14px}
+.sekmeler{display:inline-flex;flex-wrap:wrap;gap:6px}
+.sekme{border:1px solid var(--cizgi);background:#fff;color:var(--yazi);padding:6px 12px;border-radius:999px;cursor:pointer;font:600 .85rem system-ui;display:inline-flex;align-items:center;gap:7px}
+.sekme:hover{border-color:var(--vurgu)}
+.sekme.secili{background:var(--vurgu2);border-color:var(--vurgu2);color:#fff}
+.sekme .nokta{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sekme.secili .nokta{outline:2px solid #fff}
+button.btn{border:1px solid var(--vurgu);background:var(--vurgu);color:#fff;border-radius:8px;padding:7px 14px;font:600 .88rem system-ui;cursor:pointer}
+button.btn.ikincil{background:#fff;color:var(--vurgu2)}
+button.btn:hover{filter:brightness(1.06)}
+label.sec{display:inline-flex;align-items:center;gap:7px;font-size:.9rem;cursor:pointer}
+input[type=range]{accent-color:var(--vurgu);vertical-align:middle}
+select{padding:6px 8px;border:1px solid var(--cizgi);border-radius:8px;font:inherit;background:#fff}
+.deger{font:700 1rem var(--mono);color:var(--vurgu2);min-width:3.2em;display:inline-block}
+canvas{display:block;width:100%}
+canvas.etkin{cursor:crosshair}
+/* tablo */
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--cizgi);text-align:left;vertical-align:top}
+th{background:#f0f4f9;font-weight:600;font-size:.82rem;color:#33475b;position:sticky;top:0}
+td.sayi,th.sayi{text-align:right;font-variant-numeric:tabular-nums}
+tr.vurgu td{background:#fffbe9}
+.tablo-kutu{overflow:auto;border:1px solid var(--cizgi);border-radius:10px;background:#fff}
+/* topoloji */
+.topo-kutu{background:#fff;border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:var(--golge);overflow:hidden}
+.topo-kutu svg{width:100%;height:auto;display:block;background:linear-gradient(#fbfcfe,#f4f7fb)}
+.blok{cursor:pointer}
+.blok rect.govde{fill:#efe9fb;stroke:#8b7bc2;stroke-width:1.4;transition:all .15s}
+.blok:hover rect.govde{fill:#e4dbf8;stroke:var(--vurgu2);stroke-width:2.2}
+.blok.secili rect.govde{stroke:var(--vurgu2);stroke-width:3;fill:#dcd1f5}
+.blok.degisen rect.govde{fill:#fde8d4;stroke:#d9822b}
+.blok.degisen.secili rect.govde{stroke:#b15f0e;stroke-width:3}
+.blok.degisken rect.govde{fill:#e8f3ea;stroke:#5b9a6c}
+.blok text.bas{font:700 12.5px system-ui;fill:#1c2733}
+.blok text.par{font:11px var(--mono);fill:#3d4f61}
+.kenar{fill:none;stroke:#37495c;stroke-width:1.8}
+.kenar.f{stroke:#e08a1a}
+.kenar.d{stroke:#6b8f71;stroke-dasharray:5 5}
+.kenar.akis{stroke-dasharray:7 7;animation:akis 1.1s linear infinite}
+@keyframes akis{to{stroke-dashoffset:-14}}
+.port.c{fill:#1e88e5}.port.f{fill:#f59e0b}
+.topo-bilgi{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.topo-bilgi{grid-template-columns:1fr}}
+.pktablo td:first-child{font-family:var(--mono);font-size:.84rem;color:#33475b;white-space:nowrap}
+/* lab */
+.asama{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:6px 8px;border:1px solid transparent;border-radius:10px;cursor:pointer}
+.asama:hover{background:#f5f9ff}
+.asama.secili{border-color:var(--vurgu);background:#f0f6ff}
+.asama .ad{font-size:.84rem;line-height:1.3}
+.asama .ad b{display:block;color:var(--vurgu2)}
+.asama canvas{height:84px}
+@media(max-width:800px){.asama{grid-template-columns:1fr}}
+.oz-satir{display:grid;grid-template-columns:130px 78px 1fr;gap:8px;align-items:center;padding:3px 0;font-size:.88rem}
+.oz-satir .ad{font-family:var(--mono);font-size:.82rem}
+.oz-satir .v{font-variant-numeric:tabular-nums;text-align:right;font-family:var(--mono)}
+.zbar{position:relative;height:14px;background:#eef2f7;border-radius:4px}
+.zbar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.zbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#8996a5}
+/* akış / adımlar */
+.adimlar{display:flex;gap:0;flex-wrap:wrap;margin:14px 0}
+.adim{flex:1 1 130px;min-width:120px;background:#fff;border:1px solid var(--cizgi);padding:12px 10px;cursor:pointer;position:relative;text-align:center;font-size:.85rem;line-height:1.3;margin-right:-1px}
+.adim:first-child{border-radius:10px 0 0 10px}.adim:last-child{border-radius:0 10px 10px 0}
+.adim .n{display:block;font:700 1.25rem system-ui;color:var(--vurgu);margin-bottom:2px}
+.adim.secili{background:var(--vurgu2);color:#fff;border-color:var(--vurgu2);z-index:1}
+.adim.secili .n{color:#fff}
+.adim:hover:not(.secili){background:var(--acik)}
+.adim-detay{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.adim-detay{grid-template-columns:1fr}}
+.adim-detay h4{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);margin-bottom:4px}
+/* çubuklar */
+.cubuk-sat{display:grid;grid-template-columns:110px 1fr 96px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.cubuk-sat .cubuk{background:#edf1f6;border-radius:6px;height:24px;position:relative;overflow:hidden}
+.cubuk-sat .cubuk i{display:block;height:100%;border-radius:6px;transition:width .55s ease}
+.cubuk-sat .say{font-variant-numeric:tabular-nums;text-align:right;font-family:var(--mono);font-size:.85rem}
+.bit{display:inline-block;font:12px var(--mono);padding:4px 6px;border:1px solid var(--cizgi);background:#fff;border-radius:6px;margin:2px}
+.bit.i{border-color:#9bbfe8;background:#eef5fd}.bit.q{border-color:#eab0aa;background:#fdf1ef}
+.ornek{display:inline-block;border:1px solid var(--cizgi);border-radius:10px;padding:8px 10px;margin:4px;background:#fff;min-width:150px;cursor:default}
+.ornek:hover{border-color:var(--vurgu)}
+/* karışıklık matrisi */
+.cm{display:grid;gap:3px}
+.cm div{padding:12px 4px;text-align:center;border-radius:6px;font:600 .95rem var(--mono)}
+.cm .bas{background:none;font:600 .78rem system-ui;color:var(--soluk);padding:6px 2px}
+/* tooltip */
+#ipucu{position:fixed;z-index:50;pointer-events:none;background:#0f1c2b;color:#fff;font-size:.8rem;line-height:1.4;padding:7px 10px;border-radius:8px;max-width:280px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* dosya haritası */
+.agac{font:13.5px/1.7 var(--mono);background:#fff;border:1px solid var(--cizgi);border-radius:10px;padding:14px 18px}
+.agac .y{color:#2f6f4a}.agac .a{color:var(--soluk);font-family:system-ui;font-size:.84rem}
+details{background:#fff;border:1px solid var(--cizgi);border-radius:10px;padding:10px 16px;margin:10px 0}
+details>summary{cursor:pointer;font-weight:600;color:var(--vurgu2)}
+.lejant{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;margin:6px 0}
+.lejant span{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.lejant i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lejant span.kapali{opacity:.35}
+.markov-hucre{display:inline-block;width:11px;height:22px;margin:0 1px 3px 0;border-radius:2px;cursor:pointer;vertical-align:bottom}
+.markov-hucre.sec{outline:2px solid #000;outline-offset:1px}
+.mk-cizgi{line-height:0;overflow-x:auto;padding-bottom:6px}
+footer{padding:30px 0;color:var(--soluk);font-size:.85rem}
+
+:root{--ayni:#2E7D54;--gel:#d9822b;--yeni:#7b3fb3}
+.etiket{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;margin:1px 3px 1px 0}
+.d-ayni{background:#e3f4ea;color:#1c6b43}.d-gel{background:#fdf0dd;color:#8a5a12}.d-yeni{background:#f1e6fa;color:#5e2c8f}.d-gri{background:#edf1f6;color:#44566a}
+.akis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+@media(max-width:1000px){.akis{grid-template-columns:repeat(2,1fr)}}
+.sutun>h4{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--soluk);margin:0 0 8px;text-align:center}
+.kutu{border:2px solid var(--cizgi);border-left-width:7px;border-radius:10px;background:#fff;padding:9px 11px;margin-bottom:9px;cursor:pointer;transition:transform .12s,box-shadow .12s;position:relative}
+.kutu:hover{transform:translateY(-1px);box-shadow:var(--golge)}
+.kutu.secili{box-shadow:0 0 0 3px rgba(31,95,168,.35)}
+.kutu b{display:block;font-size:.92rem}.kutu small{display:block;color:var(--soluk);line-height:1.35}
+.kutu.ayni{border-left-color:var(--ayni)}.kutu.gel{border-left-color:var(--gel)}.kutu.yeni{border-left-color:var(--yeni);border-style:dashed;border-left-style:solid}
+.ikili{display:grid;grid-template-columns:1fr 46px 1fr;gap:10px;align-items:stretch;margin:10px 0}
+.ikili .yan{border-radius:10px;padding:12px 14px}
+.ikili .bugun{background:#f1f4f8;border:1px solid var(--cizgi)}
+.ikili .yarin{background:#f3f9f5;border:1px solid #bfe0cc}
+.ikili .ok{display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:var(--vurgu)}
+.ikili h4{margin:0 0 6px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+@media(max-width:800px){.ikili{grid-template-columns:1fr}.ikili .ok{transform:rotate(90deg)}}
+.sayi-kutu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.sayi-kutu div{background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:12px 16px}
+.sayi-kutu b{display:block;font-size:2rem;line-height:1.1}
+.ileti{font-size:1.15rem;line-height:1.55;background:#fff;border:1px solid var(--cizgi);border-left:6px solid var(--vurgu);border-radius:10px;padding:16px 20px;margin:14px 0}
+.uyari-kutu{border-left:4px solid #c0392b;background:#fdecea;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.ok-kutu{border-left:4px solid #2E7D54;background:#e9f6ee;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.sari-kutu{border-left:4px solid #d98a1d;background:#fff6e6;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+table.matris th,table.matris td{text-align:center;padding:6px 5px;font-size:.85rem}
+table.matris th:first-child,table.matris td:first-child{text-align:left}
+table.matris td.h{cursor:help;font-size:1rem;font-weight:700}
+td.v{color:#1c6b43;background:#eef8f1}td.x{color:#b0392b;background:#fdf1ef}td.k{color:#8a5a12;background:#fff7e8}td.s{color:#7b8794;background:#f3f5f8}
+table.matris td.biz2{outline:2px solid #2E7D54;outline-offset:-2px}
+tr.fark td:first-child{background:#f1e6fa;font-weight:700}
+.spek-ikili{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.spek-ikili{grid-template-columns:1fr}}
+.spek{position:relative}.spek canvas{border:1px solid var(--cizgi);border-radius:8px;image-rendering:pixelated}
+.yok-ortu{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;background:rgba(245,247,250,.93);border-radius:8px;border:2px dashed #b9c3cf;font-weight:700;color:#5b6b7c;padding:20px}
+.saldiri-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:1000px){.saldiri-grid{grid-template-columns:repeat(2,1fr)}}
+.aile{background:#fff;border:1px solid var(--cizgi);border-radius:10px;padding:10px}
+.aile h4{margin:0 0 8px;font-size:.85rem}
+.sald{display:block;width:100%;text-align:left;border:1px solid var(--cizgi);background:#fff;border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer;font:600 .85rem system-ui}
+.sald.secili{border-color:var(--vurgu2);background:var(--acik);box-shadow:0 0 0 2px rgba(31,95,168,.25)}
+.aile.sakli{border-color:#c0392b;background:#fdf1ef}
+.cizelge{overflow:auto;border:1px solid var(--cizgi);border-radius:10px;background:#fff;padding:10px}
+.gantt{min-width:760px}
+.g-satir{display:grid;grid-template-columns:230px 1fr;gap:10px;align-items:center;margin:5px 0;cursor:pointer}
+.g-iz{position:relative;height:28px;background:repeating-linear-gradient(90deg,#f2f5f9 0 calc(4.5455% - 1px),#dde3ea calc(4.5455% - 1px) 4.5455%);border-radius:6px}
+.g-bar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--vurgu);color:#fff;font:700 .75rem system-ui;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.g-bar.ek{background:repeating-linear-gradient(45deg,#8fb0d6 0 6px,#a9c4e2 6px 12px);color:#0f3d73}
+.g-satir.secili .g-ad{color:var(--vurgu2);font-weight:700}
+.ilerleme{height:14px;background:#edf1f6;border-radius:8px;overflow:hidden}.ilerleme i{display:block;height:100%;background:#2E7D54;width:0;transition:width .3s}
+.gorev{display:flex;gap:9px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eef1f5;cursor:pointer}
+.gorev input{margin-top:4px}.gorev.bitti span{text-decoration:line-through;color:#8a97a5}
+.bloklar{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.bloklar i{width:15px;height:22px;border-radius:3px;display:inline-block}
+.agac{font:13.5px/1.8 var(--mono);white-space:pre;overflow:auto}
+</style>
+</head>
+<body>
+<div class="kapsayici">
+<nav class="yan">
+  <div class="marka">Makale Planı<br><span style="font-weight:500;color:#5b6b7c">Bugün → Hedef</span></div>
+  <a href="#sonuc"><span class="num">★</span><b>Deney sonuçları</b></a>
+  <a href="#guncel"><span class="num">★</span>Önceki karar (27.11)</a>
+  <a href="#tek-bakis"><span class="num">1</span>Tek bakışta</a>
+  <a href="#isac"><span class="num">★</span>6G ISAC: yeni eksen</a>
+  <a href="#iki-goz"><span class="num">★</span>İki göz demosu</a>
+  <a href="#isac-yenilik"><span class="num">★</span>ISAC'ta yenilik durumu</a>
+  <a href="#neden"><span class="num">2</span>Neden değiştiriyoruz?</a>
+  <a href="#fark"><span class="num">3</span>Literatürden farkımız</a>
+  <a href="#sinyal"><span class="num">4</span>Sinyal ve saldırılar</a>
+  <a href="#kanal"><span class="num">5</span>Kanal ve güç</a>
+  <a href="#model"><span class="num">6</span>Model ve eşik</a>
+  <a href="#protokol"><span class="num">7</span>Test protokolü</a>
+  <a href="#zaman"><span class="num">8</span>Zaman içinde karar</a>
+  <a href="#gercek"><span class="num">9</span>Gerçeğe doğrulama</a>
+  <a href="#yol"><span class="num">10</span>Yol haritası</a>
+  <a href="#dosya"><span class="num">11</span>Kodda ne değişecek?</a>
+  <a href="#makale"><span class="num">12</span>Makalede ne olacak?</a>
+  <a href="#risk"><span class="num">13</span>Riskler</a>
+  <a href="#karar"><span class="num">14</span>Sizden gerekenler</a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="ust-etiket">Proje geliştirme planı · güncel: 28 Kasım 2026 · görsel anlatım</div>
+  <h1>Jamming projesinden makaleye: ne yazacağız, ne yapacağız?</h1>
+  <p class="alt">En üstte deney sonuçları ve hüküm. Altında deneylerden önce yazılan planlar (kayıt olarak duruyor).</p>
+  <div class="lejant" style="font-size:.95rem;margin-top:14px">
+    <span style="cursor:default"><i style="background:var(--ayni)"></i><b>Aynı kalacak</b></span>
+    <span style="cursor:default"><i style="background:var(--gel)"></i><b>Geliştirilecek</b> (var ama değişecek)</span>
+    <span style="cursor:default"><i style="background:var(--yeni)"></i><b>Yeni</b> (şu an yok, eklenecek)</span>
+  </div>
+  <div class="ileti" id="ozetCumle"><b>Tek cümleyle:</b> gerçek veride yanlış alarmı düzelten uyarlanır eşik <b>uzun süren jammer'ı normal sayıyor</b>; bu ikilem çözülmeden elde güçlü bir 6G makalesi yok.</div>
+</header>
+
+<!-- ============================ KAPI TESTİ -->
+<section id="sonuc">
+  <div class="ust-etiket">★ Deney sonuçları · 28 Kasım 2026</div>
+  <h2>Güçlü bir 6G makalesi çıkar mı?</h2>
+  <div class="uyari-kutu"><b>Hazır, güçlü bir 6G makalesi yok.</b> Gerçek veride konferans düzeyinde yayımlanabilir bir bulgu var. Güçlüye dönüşmesi, aşağıdaki ikileme bir çözüm bulunmasına bağlı; bulunacağı belli değil.</div>
+  <h3>1. ISAC "iki göz" fikri sınavı geçemedi <span class="rozet yeniden">küçük benzetim</span></h3>
+<div class="tablo-kutu"><table><tr><th>Yöntem (hedef yanlış alarm %5)</th><th>Ortalama yakalama*</th></tr><tr><td>Yalnız haberleşme</td><td><b>%93</b></td></tr><tr><td>VEYA kuralı</td><td>%91</td></tr><tr><td>Skor birleştirme</td><td>%88</td></tr><tr><td>Ortak model</td><td>%85</td></tr><tr><td>Yalnız algılama</td><td>%22</td></tr></table></div>
+  <div class="kucuk soluk">* Sahte hedef ve hız aldatma hariç; onlar yaklaşık %10. Normal gürültü ±3 dB oynuyor. Birleştirme, tek gözü geçemedi.</div>
+  <h3>2. Gerçek veride (Iridium uydu bağlantısı) gerçek bir sorun var</h3>
+<div class="tablo-kutu"><table><tr><th>Durum (hedef yanlış alarm %5)</th><th>Gerçekleşen yanlış alarm</th></tr><tr><td>Eşik başka ortama taşınırsa</td><td>12 çiftin 7'sinde %10'un üstünde; en kötü %62–80</td></tr><tr><td>Yeni ortamda bir kez yeniden kalibre</td><td>ortalama <b>%15–21</b>; en kötü %59–68</td></tr><tr><td>Aynı deney, veriyi karışık bölerek</td><td>%5: sorun görünmez oluyor</td></tr><tr><td>Uyarlanır (sürekli güncellenen) eşik</td><td>%5: düzeliyor</td></tr></table></div>
+  <h3>3. Ama düzelten yöntem jammer'ı yutuyor</h3>
+<div class="tablo-kutu"><table><tr><th>Eşik (uzun süren, güçlü yapay jammer, +20 dB)</th><th>Yakalama</th><th>Yanlış alarm</th></tr><tr><td>İdeal (gerçekte uygulanamaz)</td><td>%55</td><td>%5</td></tr><tr><td>Bir kez kalibre</td><td>%86</td><td><b>%20</b></td></tr><tr><td>Kayan pencere</td><td><b>%8</b></td><td>%6</td></tr><tr><td>Uyarlanır conformal</td><td><b>%5</b></td><td>%5</td></tr><tr><td>Hız sınırlı (basit deneme)</td><td>%63</td><td>%11</td></tr></table></div>
+  <div class="sari-kutu kucuk">Sınırlar: tek veri seti, 4 ortam; gerçek jamming'de dedektörlerim zayıf (AUC 0,58–0,71); güçlü jammer deneyi yapay gürültü eklemesi; "eşiğin saldırıyı öğrenmesi" genel olarak bilinen bir sorun. Ayrıntı: <code>docs/kapi_testi_sonuclari.md</code>.</div>
+  <h3>4. "Yalnız gürültü tabanını izle" de yetmiyor <span class="rozet yeniden">ön kontrol, 40 MB örneklem</span></h3>
+  <div class="tablo-kutu"><table><tr><th>Gürültü tabanı eşiği (hedef yanlış alarm %5)</th><th>Sonuç</th></tr>
+  <tr><td>Başka ortama taşınırsa</td><td>ortalama %18, en kötü %77–81 yanlış alarm</td></tr>
+  <tr><td>Aynı ortam, zaman sırasıyla / karışık bölme</td><td><b>%14–57</b> / %2–6 yanlış alarm</td></tr>
+  <tr><td>Mesaj başına yakalama</td><td>%50 yakalama, %30 yanlış alarm</td></tr>
+  <tr><td>Uzun süren jamming (tek ortam, seçilmiş örnekler)</td><td>sabit %100, kayan %8, uyarlanır %4 yakalama</td></tr></table></div>
+  <div class="sari-kutu kucuk"><b>Açık risk:</b> oturumlar arası 15–20 dB'lik taban farkı alıcı kazanç ayarından olabilir; veri yazarlarına sorulmalı.</div>
+  <div class="ok-kutu"><b>Öneri: 2 haftalık süre kutusu.</b> Ölçüt: temiz yanlış alarm ≤ %7 iken uzun süren güçlü jammer'ı ideal eşiğin en az dörtte üçü kadar yakalayan bir yöntem. Tutarsa dergi denenebilir; tutmazsa bulgular bildiri olur ya da konu bırakılır. <b>Yalnız güçlü bir 6G dergi makalesi işinize yarıyorsa, burada bırakmak makul.</b></div>
+</section>
+
+<div class="sari-kutu" style="margin:28px 0 8px"><b>Aşağıdaki "Güncel karar" ve ISAC planı bu deneylerden önce yazıldı.</b> "Yeni sahada yeniden kalibre etmek yeter" ve "iki göz birbirini tamamlar" varsayımları deneyde doğrulanmadı.</div>
+
+<!-- ============================ GÜNCEL KARAR -->
+<section id="guncel">
+  <div class="ust-etiket">★ Önceki karar · 27 Kasım 2026 taraması (deneylerden önce)</div>
+  <h2>Hangi makaleyi yazacağız?</h2>
+  <div class="ileti"><b>Öneri:</b> önce şu soruyu yanıtlayan bir makale: <b>"Jamming alarmını yeni bir sahaya taşıyınca yanlış alarm ne olur ve düzeltmek için kaç saniyelik temiz kayıt gerekir?"</b> Açık, gerçek I/Q verisiyle yapılır; donanım gerekmez. 6G ISAC planı <b>ikinci makale</b> olarak durur.</div>
+  <div class="tablo-kutu"><table>
+    <tr><th>Aday</th><th>Yenilik</th><th>Gerçek veri</th><th>6G bağı</th><th>Karar</th></tr>
+    <tr style="background:#e9f6ee"><td><b>A. Yeni sahada kalibre alarm eşiği</b></td><td>Orta: yöntem bilinen; jamming için bu ölçüm ve çözüm bulunamadı</td><td>Evet, açık</td><td>Zayıf–orta</td><td><b>1. makale</b></td></tr>
+    <tr><td>B. ISAC'ta iki gözün kalibre birleştirilmesi</td><td>Orta</td><td>Hayır (benzetim)</td><td>Güçlü</td><td>2. makale / dergi uzantısı</td></tr>
+    <tr><td>C. Sahte hedef savunmalarının kıyası</td><td>Orta: kıyas bulunamadı</td><td>Hayır</td><td>Güçlü</td><td>Önerilmedi: ağır iş, iki yakın çalışma okunamadı</td></tr>
+    <tr><td>D. Yeni sahte hedef savunması</td><td>Düşük: iki fikir de literatürde var</td><td>–</td><td>Güçlü</td><td>Bırakıldı</td></tr>
+  </table></div>
+
+  <h3>Neden A? Sorun gerçek veride ölçülmüş, çözümü denenmemiş</h3>
+  <div class="kart">
+    <b class="kucuk">Yanlış alarm oranı (yeşil çizgi: hedef %5)</b>
+    <div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Aynı ortam (mesaj başına)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:5.7%;background:#2E7D54;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%4</b></div><div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Başka ortama taşınan eşik (mesaj başına)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:54.3%;background:#c0392b;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%38</b></div><div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Aynı ortam (birleştirilmiş karar)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:5.7%;background:#2E7D54;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%4</b></div><div style="display:grid;grid-template-columns:250px 1fr 52px;gap:10px;align-items:center;margin:4px 0"><span class="kucuk">Başka ortama taşınan eşik (birleştirilmiş)</span><div style="background:#edf1f6;border-radius:6px;height:18px;position:relative"><i style="display:block;height:100%;width:87.1%;background:#c0392b;border-radius:6px"></i><i style="position:absolute;top:-3px;bottom:-3px;left:7.1%;width:2px;background:#2E7D54"></i></div><b class="kucuk">%61</b></div>
+    <div class="kucuk soluk">Kaynak: Huso vd., <a href="https://arxiv.org/abs/2611.08118" target="_blank" rel="noopener">arXiv:2611.08118</a>, ham I/Q otoenkoderi, "yüksek çok yol"dan "düşük çok yol"a. Ters yönde yanlış alarm %0'a iniyor: eşik bu kez gereğinden gevşek. Yazarlar "sahada yeniden kalibre edilmeli" diyor ama kaç örnek gerektiğini ölçmüyor.</div>
+  </div>
+
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün (projede)</h4><ul class="kucuk"><li>Eşik, Isolation Forest'ın sabit ayarından geliyor</li><li>Tek ortam, simülasyon verisi</li><li>Yanlış alarm için güvence yok</li></ul></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Makalede</h4><ul class="kucuk"><li>Eşik, yeni sahanın temiz kaydından kalibre edilir (conformal)</li><li>Gerçek ölçüm, birden çok ortam</li><li>"Hedef yanlış alarm için şu kadar saniye gerekir" tarifi</li><li>Kalibrasyona jammer karışırsa ne olduğu ve korunma</li></ul></div>
+  </div>
+
+  <h3>Kendiniz deneyin: makalenin sorusu <span class="rozet yeniden">öğretici oyuncak model</span></h3>
+  <div class="kart">
+    <div class="kontrol">
+      <label class="kucuk">Temiz kalibrasyon penceresi <select id="kN"><option>10</option><option>20</option><option>50</option><option>100</option><option selected>200</option><option>500</option><option>1000</option><option>3000</option></select></label>
+      <label class="kucuk">Ardışık pencereler <select id="kRho"><option value="0" selected>bağımsız</option><option value="0.9">benzer</option><option value="0.99">çok benzer</option></select></label>
+      <label class="kucuk">Hedef yanlış alarm <select id="kAlfa"><option value="0.05" selected>%5</option><option value="0.01">%1</option></select></label>
+    </div>
+    <div class="kontrol">
+      <label class="kucuk">Kalibrasyonda jammer açık kalan kısım <input type="range" id="kKir" min="0" max="20" step="1" value="0"> <span class="deger" id="kKirD"></span></label>
+      <label class="kucuk">Yeni sahanın eskisinden farkı <input type="range" id="kFark" min="-2" max="2" step="0.1" value="1.3"> <span class="deger" id="kFarkD"></span></label>
+    </div>
+    <canvas id="kHist" style="width:100%;height:190px"></canvas>
+    <div class="kucuk soluk" id="kEtkin" style="margin:4px 0"></div>
+    <div class="izgara" id="kSonuc" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px"></div>
+  </div>
+  <div class="ok-kutu"><b>Denenecek üç şey:</b> 200 bağımsız pencereyle hedef tutuyor · "çok benzer" seçince aynı 200 pencere yetmiyor · jammer payını %10 yapınca yanlış alarm düşük görünürken yakalama çöküyor.</div>
+  <div class="sari-kutu kucuk">Skorlar yapay (Gauss). Bunlar istatistikte bilinen etkilerdir, bulgu değildir. Makalenin işi, gerçek radyo kaydında bunların <b>ne kadar</b> olduğunu ölçmek ve bir tarif vermektir.</div>
+
+  <h3>Deneyler</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>#</th><th>Soru</th><th>Çıktı</th></tr>
+    <tr><td>A1</td><td>Eşik taşınınca yanlış alarm ne oluyor? (enerji eşiği, bugünkü Isolation Forest, küçük otoenkoder)</td><td>Ortam × ortam tablosu</td></tr>
+    <tr><td>A2</td><td>Yeni sahada kaç temiz pencere / saniye gerekiyor? Bitişik mi, zamana yayılmış mı?</td><td>Örnek sayısı – yanlış alarm eğrisi</td></tr>
+    <tr><td>A3</td><td>Zaman bağımlılığı güvenceyi ne kadar bozuyor? Blok bazlı kalibrasyon düzeltiyor mu?</td><td>Etkin örnek sayısı analizi</td></tr>
+    <tr><td>A4</td><td>Kalibrasyona %1–20 jammer karışırsa? Kırparak veya ön elemeyle korunulabiliyor mu?</td><td>Kirlenme – yakalama eğrisi</td></tr>
+    <tr><td>A5</td><td>Yeniden kalibrasyondan sonra yakalama ne kadar? Hiç görülmemiş (aldatıcı) saldırıda?</td><td>Sabit yanlış alarmda yakalama</td></tr>
+    <tr><td>A6</td><td>İkinci bir veri setinde aynı sonuç çıkıyor mu?</td><td>Tekrar tablosu</td></tr>
+  </table></div>
+
+  <h3>Veri (hepsi herkese açık)</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>Veri seti</th><th>İçerik</th><th>Boyut / lisans</th><th>Sınırı</th></tr>
+    <tr><td><b><a href="https://github.com/GiuliaFliescher/LEOSatelliteWeakJammingDetectionDataset" target="_blank" rel="noopener">Iridium uydu bağlantısı</a></b> (ana veri)</td><td>Ham I/Q; yüksek/düşük çok yol × sabit/hareketli; gürültü ve aldatıcı jamming</td><td>~1,8 GB (yalnız .mat ~0,7 GB), MIT</td><td>Az sayıda ortam; indirme henüz denenmedi</td></tr>
+    <tr><td><a href="https://zenodo.org/records/7119040" target="_blank" rel="noopener">Alhazbi iç mekân</a></td><td>Ham I/Q; sessiz, ton, Gauss; mesafe ve güç</td><td>118,5 GB (dosya ~3,5 GB, seçerek), CC BY 4.0</td><td>Tek ofis</td></tr>
+    <tr><td><a href="https://arxiv.org/abs/2608.15728" target="_blank" rel="noopener">WiFiSpectralJam</a></td><td>Spektral özet (I/Q değil); 3 konumda temiz kayıt</td><td>14,5 GB; lisansı doğrulanmadı</td><td>Jamming yalnız ekranlı odada</td></tr>
+  </table></div>
+
+  <h3>6 haftalık plan (tahmin: tek kişi, yarı zamanlı)</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>Hafta</th><th>İş</th><th>Devam şartı</th></tr>
+    <tr><td><b>1</b></td><td>Iridium verisini indir, oku; kendi dedektörümüzle bir ortamdan diğerine taşıma (A1)</td><td><b>En az bazı ortam çiftlerinde yanlış alarm hedefin 2 katını aşmalı.</b> Aşmıyorsa konu zayıf: dur.</td></tr>
+    <tr><td><b>2–3</b></td><td>A2 ve A3</td><td>Gerçek veride gereken süre, "bağımsız örnek" hesabından belirgin farklı mı? Fark yoksa makale basit kalır.</td></tr>
+    <tr><td>4</td><td>A4, A5</td><td></td></tr>
+    <tr><td>5</td><td>A6 (ikinci veri), tarama yinelenir</td><td></td></tr>
+    <tr><td>5–6</td><td>Yazım ve açık kod</td><td></td></tr>
+  </table></div>
+
+  <h3>Başlık, iddialar, riskler</h3>
+  <p><b>Çalışma başlığı:</b> <i>How Many Clean Seconds Does a New Site Need? Calibrating Physical-Layer Jamming Alarms Across Wireless Environments</i></p>
+  <div class="izgara g2">
+    <div class="ok-kutu" style="margin:0"><b>İddia edebileceklerimiz (sonuç desteklerse)</b><ul class="kucuk"><li>Gerçek veride eşik taşımanın yanlış alarma etkisinin ölçümü</li><li>Hedef yanlış alarm için gereken temiz kayıt süresi tarifi</li><li>Bağımlılık ve kirlenme altında davranış, basit bir korunma</li><li>Tekrarlanabilir açık kod</li></ul></div>
+    <div class="uyari-kutu" style="margin:0"><b>İddia etmeyeceklerimiz</b><ul class="kucuk"><li>"Yeni bir conformal yöntem"</li><li>"İlk jamming tespiti / ilk açık-küme"</li><li>"6G verisi": veriler Iridium ve Wi-Fi; 6G yalnız gerekçe (sahaya özgü ve karasal olmayan ağlar)</li><li>Gerçek ortamda her zaman geçerli güvence (güvence, veriler benzer dağılımlı kaldığı sürece)</li></ul></div>
+  </div>
+  <div class="sari-kutu kucuk"><b>Riskler:</b> hakem "yeniden kalibre etmek bariz" diyebilir (cevap: ne kadar, hangi koşulda, ne zaman başarısız) · Huso ekibi aynı deneyi kendisi yapabilir · ortam sayısı az · bağımlı veri için conformal yöntemler istatistik literatüründe var, önce okunmalı · taramada IEEE Xplore ve Scopus yok.</div>
+  <div class="not"><b>6G ana başlık olmak zorundaysa:</b> A'nın kalibrasyon yöntemi ISAC planına (aşağıda) taşınır: iki gözün skorları ayrı ayrı kalibre edilir, birleşik yanlış alarm hedefte tutulur. Daha güçlü 6G görünür ama yalnız benzetime dayanır. Hangisinin önce yazılacağına danışmanla karar verin.<br><span class="kucuk soluk">Ayrıntı: <code>docs/literatur/10_makale_yonu_taramasi/</code> ve <code>09_sahte_hedef_taramasi/</code>.</span></div>
+</section>
+
+<div class="sari-kutu" style="margin:28px 0 8px"><b>Buradan aşağısı 6G ISAC planıdır</b> ve artık <b>ikinci makale adayı</b>dır. Oradaki haftalar ve "yeni" kutuları o plana aittir.</div>
+
+<!-- ============================ 1 -->
+<section id="tek-bakis">
+  <div class="ust-etiket">1 · Tek bakışta</div>
+  <h2>Tüm sistem haritası</h2>
+  <p class="lead">Bir kutuya tıklayın: <b>bugün</b> ile <b>yarın</b> yan yana açılır; neden, nasıl, hangi dosyada ve hangi fazda yapılacağı görünür.</p>
+  <div class="sayi-kutu" id="sayilar"></div>
+  <div class="akis" id="akis"></div>
+  <div class="kart" id="kutuDetay"></div>
+  <details><summary>Hepsini tek tabloda gör (bugün → yarın)</summary>
+    <div class="kontrol" style="margin-top:10px"><span class="sekmeler" id="tabloSuz"></span></div>
+    <div class="tablo-kutu"><table id="ozetTablo"></table></div>
+  </details>
+</section>
+
+<!-- ============================ ISAC -->
+<section id="isac">
+  <div class="ust-etiket">★ Yeni eksen · <span class="etiket d-yeni">Yeni</span></div>
+  <h2>6G ISAC nedir, neden bu eksen?</h2>
+  <p class="lead"><b>ISAC</b> (Integrated Sensing and Communication): baz istasyonu <b>aynı sinyalle</b> hem veri gönderir hem de yankıları dinleyerek çevredeki nesnelerin mesafe ve hızını ölçer. ITU'nun 6G çerçevesinde (IMT-2030, ITU-R M.2160) altı kullanım senaryosundan biridir; o belgede "jamming" ifadesi geçmiyor.</p>
+  <div class="sahne"><svg viewBox="0 0 900 260" role="img" aria-label="ISAC sistemi: iki göz">
+    <defs><marker id="ik" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker></defs>
+    <rect x="30" y="90" width="170" height="80" rx="12" fill="#e8f0fa" stroke="#1f5fa8" stroke-width="2"/>
+    <text x="115" y="118" text-anchor="middle" font-weight="700" font-size="14">6G baz istasyonu</text>
+    <text x="115" y="138" text-anchor="middle" font-size="12" fill="#2E7D54" font-weight="700">👁 Algılama gözü</text>
+    <text x="115" y="156" text-anchor="middle" font-size="11" fill="#5b6b7c">yankı → mesafe-hız haritası</text>
+    <rect x="700" y="30" width="170" height="70" rx="12" fill="#f1e6fa" stroke="#7b3fb3" stroke-width="2"/>
+    <text x="785" y="58" text-anchor="middle" font-weight="700" font-size="14">Kullanıcı cihazı</text>
+    <text x="785" y="80" text-anchor="middle" font-size="12" fill="#7b3fb3" font-weight="700">👁 Haberleşme gözü</text>
+    <ellipse cx="640" cy="205" rx="62" ry="28" fill="#eef1f5" stroke="#5b6b7c" stroke-width="2"/>
+    <text x="640" y="209" text-anchor="middle" font-size="12">hareketli hedef</text>
+    <path d="M200,108 L698,66" stroke="#1f5fa8" stroke-width="2.4" marker-end="url(#ik)" fill="none"/>
+    <path d="M200,140 L578,197" stroke="#1f5fa8" stroke-width="2.4" marker-end="url(#ik)" fill="none"/>
+    <path d="M580,214 L202,162" stroke="#2E7D54" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#ik)" fill="none"/>
+    <text x="380" y="200" font-size="12" fill="#2E7D54">yankı</text>
+    <text x="430" y="72" font-size="12" fill="#1f5fa8">veri (aynı sinyal)</text>
+    <g transform="translate(430,118)"><circle r="24" fill="#fdecea" stroke="#c0392b" stroke-width="2"/><path d="M-9,-9 L9,9 M9,-9 L-9,9" stroke="#c0392b" stroke-width="3"/><text x="34" y="5" font-size="13" fill="#c0392b" font-weight="700">Jammer: nerede olduğuna göre bir göze ya da ikisine ulaşır</text></g>
+  </svg></div>
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün</h4><ul class="kucuk"><li>Yalnız "alıcı" bakışı</li><li>Algılama, hedef, yankı kavramı yok</li><li>Saldırılar yalnız haberleşmeyi bozar</li><li>6G'ye özgü bir şey yok</li></ul></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Yarın</h4><ul class="kucuk"><li>ISAC-OFDM: veri + yankı aynı sinyalden</li><li><b>İki göz:</b> haberleşme (I/Q, pilot) + algılama (mesafe-hız haritası)</li><li>Yeni saldırılar: sahte hedef, hız aldatma, algılama gürültüsü</li><li>Jammer'ın <b>konumu</b> deneyin bir değişkeni</li></ul></div>
+  </div>
+</section>
+
+<!-- ============================ İKİ GÖZ -->
+<section id="iki-goz">
+  <div class="ust-etiket">★ Etkileşimli · <span class="rozet yeniden">öğretici simülasyon</span></div>
+  <h2>İki göz demosu: kim görüyor, kim kaçırıyor?</h2>
+  <p class="lead">Bir saldırı seçin, jammer'ın hangi alıcıya ulaştığını değiştirin. Solda algılamanın gerçek OFDM-radar işlemiyle hesaplanan <b>mesafe-hız haritası</b>, sağda kullanıcı cihazının sembol takımyıldızı. Alarm eşikleri yalnız saldırısız sahnelerden belirlenir.</p>
+  <div class="kart">
+    <div class="kontrol"><span class="sekmeler" id="iTur"></span></div>
+    <div class="kontrol">
+      <label class="sec"><input type="checkbox" id="iGnb" checked> jammer baz istasyonuna (algılama) ulaşıyor</label>
+      <label class="sec"><input type="checkbox" id="iUe" checked> kullanıcıya (haberleşme) ulaşıyor</label>
+      <button class="btn ikincil" id="iYeni" type="button">Yeni sahne</button>
+    </div>
+    <div class="kontrol">
+      <label class="kucuk">Algılamada jammer/yankı gücü <input type="range" id="iJsA" min="-15" max="20" step="1" value="5"> <span class="deger" id="iJsAD"></span></label>
+      <label class="kucuk">Haberleşmede jammer/sinyal <input type="range" id="iJsH" min="-20" max="10" step="1" value="-6"> <span class="deger" id="iJsHD"></span></label>
+    </div>
+    <div class="izgara" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+      <div><b class="kucuk">Algılama gözü: mesafe-hız haritası</b><canvas id="rdCv" style="height:300px"></canvas></div>
+      <div><b class="kucuk">Haberleşme gözü: alınan semboller</b><canvas id="hbCv" style="height:230px;border:1px solid var(--cizgi);border-radius:8px"></canvas></div>
+    </div>
+    <div class="kucuk soluk" id="iAlt" style="margin:4px 0"></div>
+    <div class="izgara g3" id="iKarar" style="margin:8px 0"></div>
+    <div class="not" id="iAciklama"></div>
+    <div class="kontrol"><button class="btn" id="iSay" type="button">Bu ayarla 60 kez dene</button><span class="kucuk" id="iSayim"></span></div>
+  </div>
+  <div class="ok-kutu"><b>Demonun öğrettiği (60 denemede kendiniz kontrol edin):</b>
+    <ul class="kucuk" style="margin:6px 0 0 18px">
+      <li>Yalnız bir alıcıya ulaşan saldırıyı <b>en fazla o göz</b> görebilir (pilot-farkında saldırı yalnız baz istasyonuna ulaşırsa onu da kimse görmez). Bu durumda "birleştirme", basit bir VEYA kuralıdır; tek başına bulgu sayılmaz.</li>
+      <li>Pilot-farkında saldırı haberleşmede belirgin, algılamada neredeyse görünmezdir.</li>
+      <li><b>Sahte hedef ve hız aldatmayı iki göz de çoğunlukla kaçırır</b> (bu demoda yaklaşık her 10 sahnenin 8–9'unda). Tek antende gerçek hedeften ayırt edilemez. Bunun için düşündüğümüz iki savunma (iz tutarlılığı, ikinci baz istasyonu) literatürde zaten var; bu yüzden makalenin merkezi yapılmadı.</li>
+    </ul></div>
+  <div class="sari-kutu kucuk">Küçültülmüş ölçek (256 alt taşıyıcı, 128 sembol, 28 GHz, tek anten; self-interference ve kanal basitleştirilmiş). Sonuç değildir; fikri göstermek ve neyi ölçeceğimizi anlatmak içindir. Gerçek deneyde gürültü ve jammer güçleri doğrudan dB olarak tanımlanacak.</div>
+</section>
+
+<!-- ============================ ISAC YENİLİK -->
+<section id="isac-yenilik">
+  <div class="ust-etiket">★ Literatür · 26 Kasım 2026 taraması</div>
+  <h2>ISAC'ta yenilik durumu: dürüst hüküm</h2>
+  <div class="uyari-kutu"><b>"Haberleşme + algılama ile saldırı tespiti" genel fikir olarak yeni değil.</b> Yenilik düzeyi <b>orta</b>; "ilk" denmemeli. Savunulabilir olan dar bir <b>ölçüm katkısı</b>: eşli haberleşme-alıcısı ve mesafe-hız gözlemlerinde, saldırı ailesi saklanarak, <b>"birinin kaçırdığını diğeri yakalıyor mu, ikisi de neyi kaçırıyor"</b> sorusunu ölçen yayımlanmış bir çalışma bu aramalarda bulunamadı.</div>
+  <div class="tablo-kutu"><table>
+    <tr><th>İddia</th><th>Durum</th><th>Gerekçe</th></tr>
+    <tr><td>ISAC'ta jamming tespiti</td><td><span class="etiket d-gri" style="background:#fdecea;color:#a12b20">ÇAKIŞIYOR</span></td><td>Arcangeloni 2024, Meftah 2025/26, Li 2024, Kaya 2026</td></tr>
+    <tr><td>Bilinmeyen / açık-küme</td><td><span class="etiket d-gel">KISMEN</span></td><td>Yalnız-normal tespit var; Secure-ISAC kodunda "held-out" sınıf var</td></tr>
+    <tr><td>İki görüşün birleştirilmesi</td><td><span class="etiket d-gel">KISMEN</span></td><td>Meftah, Krayani, Iqbal 2026, Secure-ISAC. Geniş söylenirse <b>çakışıyor</b></td></tr>
+    <tr><td>Aile saklama + normalden kalibre eşik</td><td><span class="etiket d-gel">KISMEN</span></td><td>ISAC dışında CITADEL; ISAC'ta Secure-ISAC kodu</td></tr>
+    <tr><td>Açık veri / üreteç</td><td><span class="etiket d-gel">KISMEN</span></td><td>ISAC-FedNet, Secure-ISAC; eşli I/Q + mesafe-hız üreteci bu aramalarda bulunamadı</td></tr>
+  </table></div>
+  <h3>En yakın komşular</h3>
+  <div class="tablo-kutu"><table>
+    <tr><th>Çalışma</th><th>Ne yapıyor</th><th>Risk / fark</th></tr>
+    <tr><td><b><a href="https://github.com/yifanzhang369/Secure-ISAC" target="_blank" rel="noopener">Secure-ISAC</a></b> (GitHub, 15.09.2026)</td><td>OFDM-ISAC; haberleşme + radar + kamera; altı saldırı sınıfı; DeepSense 6G sahneleri üzerine sentezlenen saldırılar; açık-küme ve yalnız-normal eşik (ajan, kod dosyalarından)</td><td><b>En büyük risk.</b> Lisans ve yayımlanmış sonuç yok (depo ve README ✔ doğrulandı). Farkımız: kamerasız, etiketli saldırı gerektirmeyen, ham I/Q, "kurtarma / ikisi de kaçırdı" ölçümü, lisanslı üreteç.</td></tr>
+    <tr><td>Meftah vd. (DRCN 2025; IEEE Systems J. 2026)</td><td>ISAC çift tehdit jammer; haberleşmede SCF, algılamada zaman-frekans; federe, ikili denetimli</td><td>Açık-küme gelecek iş olarak yazılmış (tez)</td></tr>
+    <tr><td>Krayani vd. 2023 (arXiv:2302.00576)</td><td>RF + yörünge; normalden sapmayla jammer/GPS spoofer</td><td>Radar mesafe-hız haritası yok</td></tr>
+    <tr><td>Iqbal vd. (IEEE WCL 2026)</td><td>Haberleşme–algılama çapraz korelasyonuyla spoofer tespiti</td><td>Yalnız kayıt düzeyinde görüldü</td></tr>
+    <tr><td>Arcangeloni vd. 2024 (arXiv:2410.01632)</td><td>Yalnız algılama; VAE ile aldatıcı jamming</td><td>Tek görüş, tek jammer türü</td></tr>
+    <tr><td>Kaya vd. (OJ-COMS 2026), Bartoletti vd. (JSAC 2026)</td><td>ISAC'ta ham I/Q ile altı jamming mekanizması; haberleşmeyi bozmayan sahte hedef (OFDM replay)</td><td>İndirilemedi; <b>yazmadan önce okunmalı</b></td></tr>
+  </table></div>
+  <div class="not"><b>Hakemin soracağı:</b> "Birleştirme basit bir VEYA değil mi?" · "Sahte hedef iki gözde de görünmüyorsa ne öneriyorsunuz?" · "Secure-ISAC'tan farkınız?" · "Kullanıcıdan baz istasyonuna geri bildirim varsayımınız ne?" · "Tek antenli 28 GHz gerçekçi mi?"</div>
+  <div class="sari-kutu kucuk">Kaynaklar: <code>docs/literatur/08_isac_taramasi/</code> (<code>ISAC_YENILIK_TARAMASI.md</code>, <code>ISAC_TEKNIK_TEMEL.md</code>). IEEE/ACM tam metinleri okunamadı; örtüşme yargılarının bir kısmı özete dayanır.</div>
+</section>
+
+<!-- ============================ 2 -->
+<section id="neden">
+  <div class="ust-etiket">2 · Gerekçe</div>
+  <h2>Neden değiştiriyoruz? Bugünkü veri çok kolay</h2>
+  <p class="lead">Hedeflediğimiz dürüst test protokolünü <b>bugünkü veride denedim</b>: dedektör yalnızca normal veriyle eğitildi, eşik yalnızca normal veriden seçildi, yani her saldırı "hiç görülmemiş" sayıldı. <span class="rozet yeniden">ön ölçüm · yeniden üretilen veri</span></p>
+  <div class="uyari-kutu"><b>Çarpıcı sonuç:</b> yalnızca "sinyalin enerjisi arttı mı?" diye bakan <b>basit eşik</b> bile saldırıların %93-98'ini yakalıyor. Isolation Forest onu birkaç puan geçiyor; LOF ve Mahalanobis ondan iyi ya da eşit. Yani <b>bu veride makine öğrenmesinin katkısını gösteremiyoruz</b>; hakem bunu hemen görür.</div>
+  <div class="kontrol">
+    <span class="sekmeler" id="olcTemsil"></span><span class="sekmeler" id="olcFpr"></span>
+  </div>
+  <div class="kart"><canvas id="yontemCv" style="height:300px"></canvas>
+    <div class="lejant" id="yontemLej"></div>
+    <div class="kucuk soluk">Her saldırı için yakalama oranı (TPR). Eşik, hedef yanlış alarm oranına göre yalnızca normal veriden seçildi; bölme zaman sırasıyla yapıldı.</div></div>
+
+  <h3>Zorluk yalnızca çok zayıf jammer'da var</h3>
+  <div class="kart"><canvas id="ampCv" style="height:260px"></canvas>
+    <div class="kucuk soluk"><code>jammer_amp</code> 0,2'nin üstünde yakalama %93-100. Yalnızca 0,1'de tone ve sweep %15-19'a düşüyor. Bu yüzden hedefte jammer gücü <b>meşru sinyale göre dB olarak kalibre</b> edilecek ve zor bölge ayrıca raporlanacak.</div></div>
+</section>
+
+<!-- ============================ 3 -->
+<section id="fark">
+  <div class="ust-etiket">3 · Literatür</div>
+  <h2>Literatürden farkımız ne olacak? (ISAC komşuları dahil)</h2>
+  <p class="lead">En yakın yedi çalışmayla özellik özellik karşılaştırma. Mor satırlar: <b>hedefte bizde olup, bildiğimiz kadarıyla bu yedisinde doğrulayamadığımız</b> özellikler (“?” hücrelerde bulunuyor olabilir). Hücrenin üzerine gelin.</p>
+  <div class="tablo-kutu"><table class="matris" id="matris"></table></div>
+  <div class="lejant" style="margin-top:8px"><span style="cursor:default">✔ var</span><span style="cursor:default">◐ kısmen</span><span style="cursor:default">✖ yok</span><span style="cursor:default">? doğrulanamadı (okunamadı)</span></div>
+  <div class="sari-kutu"><b>Dikkat, dürüstçe:</b> (1) Tek tek özelliklerin çoğu literatürde var; farkımız <b>hepsini birlikte</b> yapmak. (2) Mor satır “kesin yok” demek değildir: yalnız bu yedi çalışma ve okuyabildiğimiz kadarı için geçerli. Hong'un tam metni okunamadı; Secure-ISAC koddur ve “?” hücreleri ayrıca incelenmeli. (3) "Biz (hedef)" sütunu <b>plandır</b>, henüz yapılmadı.</div>
+  <div class="ok-kutu"><b>Makalenin ana fikri:</b> "yeni bir model" ya da "ilk birleştirme" değil; <b>6G ISAC'ta haberleşme ve algılama gözlerinin hiç görülmemiş saldırıları ne kadar tamamladığını, neyi ikisinin de kaçırdığını</b> kalibre eşikle ve saldırı ailesi saklayarak ölçmek; sahte hedefleri açık bir sınır olarak raporlamak.</div>
+</section>
+
+<!-- ============================ 4 -->
+<section id="sinyal">
+  <div class="ust-etiket">4 · Veri üretimi</div>
+  <h2>Haberleşme sinyali ve saldırılar: bugün ve yarın</h2>
+  <p class="lead">Bir saldırı seçin. Solda <b>bugünkü sistem</b> (GNU Radio ile doğrulanmış model), sağda <b>planlanan OFDM sinyali</b>. Görüntü spektrogramdır: yatay zaman, dikey frekans, parlaklık güç.</p>
+  <div class="saldiri-grid" id="saldiriGrid"></div>
+  <div class="kart">
+    <div class="kontrol">
+      <label>Jammer / meşru sinyal gücü <input type="range" id="js" min="-15" max="20" step="1" value="3" style="width:230px"> <span class="deger" id="jsD"></span></label>
+      <button class="btn ikincil" id="yeniRast" type="button">Yeni rastgele</button>
+      <label class="sec"><input type="checkbox" id="jamGoster" checked> jammer'ın yerini <span style="color:#c0392b;font-weight:700">kırmızıyla</span> göster</label>
+    </div>
+    <div class="kucuk soluk">Güç, jammer'ın <b>vurduğu zaman ve frekansta</b> meşru sinyale oranıdır. Bu yüzden yalnızca birkaç taşıyıcıyı ya da anı hedefleyen saldırılar toplam enerjiyi çok az artırır.</div>
+    <div class="spek-ikili">
+      <div><b>BUGÜN</b> <span class="kucuk soluk">1 kHz ton, 32 kHz</span> <span class="rozet model">doğrulanmış model</span>
+        <div class="spek"><canvas id="spBugun" style="height:230px"></canvas><div class="yok-ortu" id="yokOrtu"></div></div>
+        <div class="kucuk" id="enBugun"></div></div>
+      <div><b>YARIN</b> <span class="kucuk soluk">OFDM, 64 alt taşıyıcı, pilot ve senkron blokları</span> <span class="rozet yeniden">tasarım taslağı</span>
+        <div class="spek"><canvas id="spYarin" style="height:230px"></canvas></div>
+        <div class="kucuk" id="enYarin"></div></div>
+    </div>
+    <div class="not" id="saldiriAciklama"></div>
+  </div>
+  <div class="sari-kutu kucuk">Sağdaki OFDM, ne yapacağımızı <b>göstermek için hazırlanmış bir taslaktır</b>: henüz projede yok, 5G NR uyumlu değil ("NR-benzeri") ve sonuç üretmek için kullanılmadı.</div>
+</section>
+
+<!-- ============================ 5 -->
+<section id="kanal">
+  <div class="ust-etiket">5 · Gerçekçilik</div>
+  <h2>Kanal ve jammer gücü</h2>
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün</h4><b>2 yollu sabit yansıma</b><canvas id="tapBugun" style="height:130px"></canvas><p class="kucuk">FIR <code>[1, 0.3+0.3j]</code>. Hiç değişmiyor; alıcı kusuru yok. Jammer gücü <code>jammer_amp</code> 0–2 (kaydırıcı, birimsiz).</p></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Yarın</h4><b>Çok yollu, değişen kanal + alıcı kusurları</b><canvas id="tapYarin" style="height:130px"></canvas><p class="kucuk">3GPP TDL-A/B/C tarzı profiller, Doppler, frekans kayması, IQ dengesizliği; her kayıtta farklı gerçekleşme. Güç <b>dB olarak kalibre</b>.</p></div>
+  </div>
+  <div class="kart">
+    <h4>Alıcı kusurlarını açıp kapatın: sinyal takımyıldızı (yarın)</h4>
+    <div class="kontrol">
+      <label class="sec"><input type="checkbox" class="kusur" id="kMulti" checked> çok yollu</label>
+      <label class="sec"><input type="checkbox" class="kusur" id="kCfo" checked> frekans kayması</label>
+      <label class="sec"><input type="checkbox" class="kusur" id="kIq"> IQ dengesizliği</label>
+      <label class="sec"><input type="checkbox" class="kusur" id="kGur" checked> gürültü</label>
+    </div>
+    <canvas id="takim" style="height:260px;max-width:340px"></canvas>
+    <div class="kucuk soluk">Basitleştirilmiş gösterim. Modelin bu bozulmalara rağmen çalışması ve eşiğin kaymaması makalenin ölçeceği şeylerden biri.</div>
+  </div>
+</section>
+
+<!-- ============================ 6 -->
+<section id="model">
+  <div class="ust-etiket">6 · Karar</div>
+  <h2>Model ve eşik: bugün ve yarın</h2>
+  <div class="ikili">
+    <div class="yan bugun"><h4>Bugün</h4><ul class="kucuk"><li>10 öznitelik, <b>yalnızca I</b> (Q atılıyor)</li><li>Aşama 1: Isolation Forest (+ RF karşılaştırma)</li><li>Aşama 2: Random Forest ile tür</li><li>Eşik: <code>contamination = 0.05</code> sabit</li><li>Baz çizgi: yok</li></ul></div>
+    <div class="ok">➜</div>
+    <div class="yan yarin"><h4>Yarın</h4><ul class="kucuk"><li><b>I ve Q birlikte</b> + spektral öznitelikler</li><li>Aşama 1: birden çok dedektör adayı, en iyisi gerekçeli seçilir</li><li>Aşama 2: tür; bilinmeyen için <b>"bilmiyorum" seçeneği</b></li><li>Eşik: yalnızca normal veriden, <b>hedef yanlış alarmla</b></li><li><b>Baz çizgiler:</b> enerji eşiği, EIF, LOF, OCSVM, Mahalanobis, otoenkoder, Deep SVDD, max-logit, OpenMax, Hong-tipi DT→IF</li></ul></div>
+  </div>
+  <h3>Eşiği oynatın: yanlış alarm ve yakalama birlikte nasıl değişiyor? <span class="rozet yeniden">ön ölçüm · bugünkü veri</span></h3>
+  <div class="kart">
+    <div class="kontrol">
+      <span class="sekmeler" id="esikSinif"></span>
+      <label>Hedef yanlış alarm <input type="range" id="fpr" min="0" max="100" step="1" value="55" style="width:200px"> <span class="deger" id="fprD"></span></label>
+    </div>
+    <canvas id="skorCv" style="height:240px"></canvas>
+    <div id="esikSonuc" class="kucuk"></div>
+    <div class="kucuk soluk">Yeşil: normal pencerelerin anomali skorları; renkli: saldırı. Kesikli çizgi eşik, yalnızca <b>ayrı bir normal kalibrasyon kümesinden</b> hesaplanır; saldırı verisine bakılmaz. Hedefte bu eşiğin <b>başka kayıtta ne kadar kaydığı</b> da raporlanacak.</div>
+  </div>
+</section>
+
+<!-- ============================ 7 -->
+<section id="protokol">
+  <div class="ust-etiket">7 · Test</div>
+  <h2>Test protokolü: "hiç görmediğim saldırı" dürüstçe nasıl ölçülür?</h2>
+  <p class="lead">Bugün resmî sonuçta yalnızca <b>pulse</b> saklanıyor. Hedefte her <b>tür</b> sırayla, ayrıca her <b>aile</b> bütün olarak saklanacak. Bir aileye tıklayıp saklayın.</p>
+  <div class="saldiri-grid" id="aileGrid"></div>
+  <div class="kart" id="aileSonuc"></div>
+
+  <h3>Veri nasıl bölünecek?</h3>
+  <div class="izgara g2">
+    <div class="kart" style="margin:0"><span class="etiket d-gri">Bugün</span> <b>Rastgele pencere bölmesi</b><div class="bloklar" id="blokBugun"></div><p class="kucuk">Test penceresinin hemen yanındaki pencere eğitimde olabiliyor; hepsi tek kayıttan. Sonuç iyimser çıkabilir.</p></div>
+    <div class="kart" style="margin:0"><span class="etiket d-yeni">Yeni</span> <b>Kayıt / kanal bazlı bölme</b><div class="bloklar" id="blokYarin"></div><p class="kucuk">Test, eğitimde hiç görülmemiş kayıt ve kanal koşulundan gelir. Literatürde bu yapılınca başarı %97'den %22'ye düşebiliyor (Heublein 2026, GNSS).</p></div>
+  </div>
+  <div class="lejant"><span style="cursor:default"><i style="background:#1f5fa8"></i>eğitim</span><span style="cursor:default"><i style="background:#e8a33d"></i>kalibrasyon (yalnız normal)</span><span style="cursor:default"><i style="background:#c0392b"></i>test</span></div>
+</section>
+
+<!-- ============================ 8 -->
+<section id="zaman">
+  <div class="ust-etiket">8 · <span class="etiket d-yeni">Yeni</span></div>
+  <h2>Zaman içinde karar: saldırı öbek öbek gelir</h2>
+  <p class="lead">Bugün her 32 ms'lik pencere <b>tek başına</b> değerlendiriliyor. Yarın, art arda gelen kanıtı biriktiren bir karar (CUSUM) eklenecek. İki yöntem <b>aynı yanlış alarm düzeyine</b> ayarlanarak karşılaştırılır.</p>
+  <div class="not"><b>Beklenen kazanç (bu öğretici simülasyonda):</b> asıl fark, zayıf saldırıda <b>alarmın saldırı boyunca açık kalmasıdır</b> (tek pencerede alarm yanıp söner). En az bir kez yakalanan saldırı sayısı ise çok az artar. Gerçek veride ölçülmeden iddia edilmeyecek.</div>
+  <div class="kart">
+    <div class="kontrol">
+      <label>Saldırının gücü (zayıf ↔ güçlü) <input type="range" id="mu" min="0.3" max="4" step="0.1" value="1.3" style="width:150px"> <span class="deger" id="muD"></span></label>
+      <span class="sekmeler" id="cusumFa"></span>
+      <button class="btn ikincil" id="cusumYeni" type="button">Yeni senaryo</button>
+    </div>
+    <canvas id="cusumCv" style="height:260px"></canvas>
+    <div class="tablo-kutu" style="margin-top:8px"><table id="cusumTablo"></table></div>
+    <div class="kucuk soluk">Öğretici yapay skorlar (gerçek veri değil). Pembe alanlar saldırının açık olduğu zamanlar (Markov zinciri). Gerçek çalışmada skorlar dedektörden gelecek ve gecikme ile yanlış alarm birlikte raporlanacak.</div>
+  </div>
+</section>
+
+<!-- ============================ 9 -->
+<section id="gercek">
+  <div class="ust-etiket">9 · Doğrulama</div>
+  <h2>Simülasyondan gerçeğe: üç basamak</h2>
+  <div class="izgara g3">
+    <div class="kart" style="margin:0;border-top:5px solid var(--gel)"><span class="etiket d-gel">Geliştirilecek</span><h4>1. Gerçekçi simülasyon</h4><p class="kucuk">OFDM + çok yollu değişen kanal + kalibre güç. GNU Radio/Python. <b>Donanım gerekmez.</b></p></div>
+    <div class="kart" style="margin:0;border-top:5px solid var(--yeni)"><span class="etiket d-yeni">Yeni</span><h4>2. Başkasının gerçek verisi</h4><p class="kucuk">Açık veri setiyle test. Örn. Alhazbi 2023: gerçek I/Q, 900 MHz, 1 Msps; <b>yalnızca ton ve Gauss jammer</b> (sweep, darbe, reaktif yok). <b>Donanım gerekmez.</b></p></div>
+    <div class="kart" style="margin:0;border-top:5px solid var(--yeni)"><span class="etiket d-yeni">Yeni · isteğe bağlı</span><h4>3. Kendi ölçümümüz (SDR)</h4><p class="kucuk">Verici + jammer + alıcı (USRP veya benzeri), kapalı/ekranlı ortamda kablolu ölçüm. En güçlü kanıt. <b>Donanım ve izin gerekir.</b></p></div>
+  </div>
+  <div class="uyari-kutu"><b>Yasal uyarı:</b> havadan jamming yayını çoğu ülkede yasa dışıdır; Türkiye için jammer'a özgü maddeyi bu taramada doğrulayamadım. SDR deneyi düşünülürse <b>yalnızca kablolu (zayıflatıcılı) veya ekranlı kafes</b> düzeniyle ve üniversite/BTK onayı teyit edilerek yapılmalıdır.</div>
+</section>
+
+<!-- ============================ 10 -->
+<section id="yol">
+  <div class="ust-etiket">10 · Plan</div>
+  <h2>Yol haritası: hangi sırayla, ne kadar sürede?</h2>
+  <p class="lead">Süreler tahmindir (tek kişi, yarı zamanlı). Bir satıra tıklayın, görevleri işaretleyin; işaretler bu tarayıcıda saklanır.</p>
+  <div class="cizelge"><div class="gantt" id="gantt"></div></div>
+  <div class="kucuk soluk">Sütunlar hafta (1–22). Taralı çubuk: isteğe bağlı iş. <b>P0 bir git/gitme kapısıdır.</b></div>
+  <div class="kart"><b>Genel ilerleme</b> <span class="kucuk soluk" id="ilerYazi"></span><div class="ilerleme" style="margin-top:6px"><i id="ilerBar"></i></div></div>
+  <div class="kart" id="fazDetay"></div>
+</section>
+
+<!-- ============================ 11 -->
+<section id="dosya">
+  <div class="ust-etiket">11 · Kod</div>
+  <h2>Kodda ne değişecek?</h2>
+  <div class="izgara g2">
+    <div class="kart" style="margin:0"><h4>Bugün</h4><div class="agac">gnuradio/            5 şema (1 kHz ton)
+notebooks/           tek notebook (her şey içinde)
+src/ogrenme/         öğrenme adımları
+src/veri_uretimi/    Python yapay veri
+scripts/             rapor betikleri
+data/                CSV'ler</div></div>
+    <div class="kart" style="margin:0"><h4>Hedef</h4><div class="agac" id="hedefAgac"></div></div>
+  </div>
+</section>
+
+<!-- ============================ 12 -->
+<section id="makale">
+  <div class="ust-etiket">12 · Çıktı</div>
+  <h2>Makalede ne olacak?</h2>
+  <p><b>Çalışma başlığı:</b> <i>Which Eye Misses the Jammer? Unknown-Attack Detection in 6G ISAC from Communication and Sensing Observations</i></p>
+  <div class="tablo-kutu"><table id="deneyTablo"></table></div>
+  <div class="izgara g2" style="margin-top:14px">
+    <div class="ok-kutu" style="margin:0"><b>İddia edeceklerimiz (sonuçlar desteklerse)</b><ul class="kucuk"><li>Haberleşme ve algılama gözlerinin saldırı ailesi × güç × konum bazında <b>tamamlayıcılık ölçümü</b> ("kurtarma" ve "ikisi de kaçırdı" oranları)</li><li>Saldırı ailesi saklanan, eşiği yalnız normalden kalibre edilen protokol</li><li>Eşli I/Q + mesafe-hız verisi üreten açık, lisanslı üreteç</li><li>Sahte hedeflerin açık sınır olarak dürüstçe raporlanması</li></ul></div>
+    <div class="uyari-kutu" style="margin:0"><b>İddia ETMEYECEKLERİMİZ</b><ul class="kucuk"><li>"ISAC'ta ilk jamming tespiti" ya da "ilk iki görüş birleştirmesi"</li><li>"İlk açık-küme jamming çalışması"</li><li>"Isolation Forest ile hibrit mimari yeni"</li><li>"5G NR uyumlu" ("NR-benzeri" diyeceğiz)</li><li>Yalnız simülasyonla "gerçek dünyada çalışır"</li></ul></div>
+  </div>
+</section>
+
+<!-- ============================ 13 -->
+<section id="risk">
+  <div class="ust-etiket">13 · Risk</div>
+  <h2>Ne ters gidebilir, ne yapacağız?</h2>
+  <div class="tablo-kutu"><table id="riskTablo"></table></div>
+</section>
+
+<!-- ============================ 14 -->
+<section id="karar">
+  <div class="ust-etiket">14 · Başlamadan</div>
+  <h2>Sizden gerekenler ve ilk adım</h2>
+  <ol class="sik">
+    <li><b>Donanım:</b> USRP veya benzeri SDR erişimi var mı? (9. bölümdeki 3. basamak buna bağlı.)</li>
+    <li><b>Hedef:</b> konferans/atölye bildirisi mi (P0 dahil ~19 hafta) yoksa dergi mi (~22 hafta)?</li>
+    <li><b>Dalga biçimi:</b> kendi OFDM'imiz yeterli mi, MATLAB 5G Toolbox lisansı var mı?</li>
+    <li><b>Ekip:</b> Senanur ile birlikte mi, kim hangi fazı alıyor?</li>
+    <li><b>Okunacaklar:</b> Hong 2023, Chong 2026 ve "Holding the Line" (okunamadı; farkımız bunlara bağlı).</li>
+    <li><b>Depo:</b> GitHub deposu herkese açık; yayımlanmamış plan için gizli yapılması önerilir.</li>
+  </ol>
+  <div class="ok-kutu"><b>İlk adım artık yukarıdaki 1. makalenin 1. haftasıdır</b> (Iridium verisiyle eşik taşıma denemesi). Veriyi indirmem için onayınız gerekiyor. ISAC'ın P0 denemesi bundan sonraya kalır.</div>
+  <footer>Bu rapor <code>scripts/gelistirme/</code> betikleriyle üretildi. "Hedef" olarak yazılanlar plandır, henüz uygulanmadı. Ön ölçümler yeniden üretilen veride yapıldı. Literatür karşılaştırması <code>docs/literatur_analizi_6g_makale_stratejisi.html</code> raporuna dayanır.</footer>
+</section>
+
+</main>
+</div>
+<div id="ipucu"></div>
+<script>
+/* ============================================================================
+   sim_core.js  --  gnuradio/*.grc topolojisinin tarayıcıda çalışan birebir modeli
+   (hem rapor HTML'ine gömülür hem de Node ile GNU Radio çıktısına karşı test edilir)
+
+   Her blok GNU Radio 3.10'daki davranışına göre yazıldı (hepsi bu bilgisayarda ölçüldü):
+   - Noise Source (Gaussian, complex): her bileşen (I ve Q) varyansı amp^2/2  -> toplam güç amp^2
+   - Signal Source (complex, Cosine): e^{j 2π f n / fs}  (genlik * karmaşık üstel)
+   - Signal Source (complex, Square): gerçel = offset + amp*[faz>=0 ? 1:0] ; SANAL = amp*[...]  (çeyrek periyot kaymış)
+         amp .5 / offset .5 için: gerçel ∈ {0.5, 1.0}, sanal ∈ {0, 0.5}  -> |kapı| hiçbir zaman 0 olmaz
+   - Signal Source (float, Saw): frac(0.5 + n f / fs)  (0..1 arası yükselen testere)
+   - VCO (complex): faz += sensitivity * girdi / fs ; çıktı = amp * e^{j faz}
+   - Channel Model: FIR taps [1, 0.3+0.3j]  (noise voltage 0, freq offset 0, epsilon 1)
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  var FS = 32000, P = 1024;
+  var TAPS = [[1, 0], [0.3, 0.3]];
+  var SINIFLAR = ['normal', 'constant', 'tone', 'sweep', 'pulse'];
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* Box-Muller: standart normal dizisi (n adet) */
+  function gaussDizi(rng, n) {
+    var out = new Float64Array(n);
+    for (var i = 0; i < n; i += 2) {
+      var u1 = rng() || 1e-12, u2 = rng();
+      var r = Math.sqrt(-2 * Math.log(u1));
+      out[i] = r * Math.cos(2 * Math.PI * u2);
+      if (i + 1 < n) out[i + 1] = r * Math.sin(2 * Math.PI * u2);
+    }
+    return out;
+  }
+  function bos(n) { return { i: new Float64Array(n), q: new Float64Array(n) }; }
+
+  /* Complex Gaussian gürültü: genlik amp -> toplam güç amp^2 (her bileşen varyansı amp^2/2).
+     'taban' verilirse (birim varyanslı gauss çifti) onu amp ile ölçekler -> iki kaynak aynı seed'li gibi davranır. */
+  function gurultu(amp, taban) {
+    var n = taban.i.length, o = bos(n), s = amp / Math.SQRT2;
+    for (var k = 0; k < n; k++) { o.i[k] = taban.i[k] * s; o.q[k] = taban.q[k] * s; }
+    return o;
+  }
+  function gurultuTaban(rng, n) { return { i: gaussDizi(rng, n), q: gaussDizi(rng, n) }; }
+
+  function cosKaynak(f, amp, n0, n) {            // complex Cosine -> amp * e^{j w n}
+    var o = bos(n), w = 2 * Math.PI * f / FS;
+    for (var k = 0; k < n; k++) { var ph = w * (n0 + k); o.i[k] = amp * Math.cos(ph); o.q[k] = amp * Math.sin(ph); }
+    return o;
+  }
+  /* complex Square: periyot FS/f örnek. gerçel: ilk yarı düşük, ikinci yarı yüksek ; sanal: çeyrek periyot ilerde */
+  function kareKaynak(f, amp, offset, n0, n) {
+    var o = bos(n), per = FS / f;
+    for (var k = 0; k < n; k++) {
+      var m = ((n0 + k) % per + per) % per;
+      o.i[k] = offset + amp * (m >= per / 2 ? 1 : 0);
+      o.q[k] = amp * ((m >= per * 0.75 || m < per * 0.25) ? 1 : 0);
+    }
+    return o;
+  }
+  function carp(a, b) {
+    var n = a.i.length, o = bos(n);
+    for (var k = 0; k < n; k++) {
+      o.i[k] = a.i[k] * b.i[k] - a.q[k] * b.q[k];
+      o.q[k] = a.i[k] * b.q[k] + a.q[k] * b.i[k];
+    }
+    return o;
+  }
+  function topla() {
+    var n = arguments[0].i.length, o = bos(n);
+    for (var a = 0; a < arguments.length; a++)
+      for (var k = 0; k < n; k++) { o.i[k] += arguments[a].i[k]; o.q[k] += arguments[a].q[k]; }
+    return o;
+  }
+  function olcekle(x, c) { var n = x.i.length, o = bos(n); for (var k = 0; k < n; k++) { o.i[k] = x.i[k] * c; o.q[k] = x.q[k] * c; } return o; }
+
+  /* Saw -> VCO (sweep). n0'a kadar fazı biriktirip n örnek üretir. */
+  function sweepKaynak(amp, n0, n) {
+    var o = bos(n), sens = 60000, f = 50, ph = 0, total = n0 + n;
+    for (var k = 0; k < total; k++) {
+      var x = ((0.5 + k * f / FS) % 1);           // saw
+      if (k >= n0) { o.i[k - n0] = amp * Math.cos(ph); o.q[k - n0] = amp * Math.sin(ph); }
+      ph += sens * x / FS;
+    }
+    return o;
+  }
+
+  /* Channel Model: y[n] = x[n]*h0 + x[n-1]*h1   (x[-1] için bir önceki örnek de üretilir) */
+  function kanal(x) {
+    var n = x.i.length - 1, o = bos(n);
+    for (var k = 0; k < n; k++) {
+      var cur = k + 1, a = x.i[cur], b = x.q[cur], c = x.i[cur - 1], d = x.q[cur - 1];
+      o.i[k] = a * TAPS[0][0] - b * TAPS[0][1] + (c * TAPS[1][0] - d * TAPS[1][1]);
+      o.q[k] = a * TAPS[0][1] + b * TAPS[0][0] + (c * TAPS[1][1] + d * TAPS[1][0]);
+    }
+    return o;
+  }
+  function kes(x, bas, son) { return { i: x.i.slice(bas, son), q: x.q.slice(bas, son) }; }
+
+  /* ANA FONKSİYON: bir pencere için tüm blok çıkışlarını döndürür.
+     opts: { n:1024, n0:başlangıç örnek indeksi, seed, ayniSeed:true(GNU Radio seed=0 davranışı), ortamGuru:0.3 } */
+  function simule(sinif, jammerAmp, opts) {
+    opts = opts || {};
+    var n = (opts.n || P) + 1, n0 = (opts.n0 == null ? 4096 : opts.n0) - 1;
+    var rng = mulberry32(opts.seed == null ? 1 : opts.seed);
+    var ortamAmp = opts.ortamAmp == null ? 0.3 : opts.ortamAmp;
+    var ayni = opts.ayniSeed !== false;
+
+    var yasal = cosKaynak(1000, 1.0, n0, n);                               // Signal Source 1 kHz
+    var tabanOrtam = gurultuTaban(rng, n);
+    var ortam = gurultu(ortamAmp, tabanOrtam);                             // Noise Source 0.3
+    var jam = bos(n), kapi = null, jamGurultu = null;
+
+    if (sinif === 'constant' || sinif === 'pulse') {
+      var tabanJam = ayni ? tabanOrtam : gurultuTaban(rng, n);
+      jamGurultu = gurultu(jammerAmp, tabanJam);                           // Noise Source (amp = jammer_amp)
+      kapi = sinif === 'constant' ? kareKaynak(100, 0.0, 1.0, n0, n)       // amp 0, offset 1 => sabit 1
+                                  : kareKaynak(100, 0.5, 0.5, n0, n);      // amp .5, offset .5
+      jam = carp(jamGurultu, kapi);                                        // Multiply
+    } else if (sinif === 'tone') {
+      jam = cosKaynak(5000, jammerAmp, n0, n);                             // Signal Source 5 kHz
+    } else if (sinif === 'sweep') {
+      jam = sweepKaynak(jammerAmp, n0, n);                                 // Saw -> VCO
+    }
+    var toplam = topla(yasal, ortam, jam);                                 // Add
+    var kn = kanal(toplam);                                                // Channel Model
+    return {
+      n: n - 1, sinif: sinif, amp: jammerAmp,
+      yasal: kes(yasal, 1, n), ortam: kes(ortam, 1, n), jam: kes(jam, 1, n),
+      kapi: kapi ? kes(kapi, 1, n) : null, jamGurultu: jamGurultu ? kes(jamGurultu, 1, n) : null,
+      toplam: kes(toplam, 1, n), kanal: kn
+    };
+  }
+
+  /* ---- FFT (radix-2) ---- */
+  function fft(re, im) {
+    var n = re.length, r = Float64Array.from(re), m = Float64Array.from(im), j = 0, i, k;
+    for (i = 1; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { var t = r[i]; r[i] = r[j]; r[j] = t; t = m[i]; m[i] = m[j]; m[j] = t; }
+    }
+    for (var len = 2; len <= n; len <<= 1) {
+      var ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (i = 0; i < n; i += len) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < len / 2; k++) {
+          var ur = r[i + k], ui = m[i + k];
+          var vr = r[i + k + len / 2] * cr - m[i + k + len / 2] * ci;
+          var vi = r[i + k + len / 2] * ci + m[i + k + len / 2] * cr;
+          r[i + k] = ur + vr; m[i + k] = ui + vi;
+          r[i + k + len / 2] = ur - vr; m[i + k + len / 2] = ui - vi;
+          var nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+        }
+      }
+    }
+    return { re: r, im: m };
+  }
+  /* Karmaşık spektrum (dB), -FS/2 .. +FS/2 (fftshift) */
+  function spektrumKarmasik(x) {
+    var n = x.i.length, w = new Float64Array(n), re = new Float64Array(n), im = new Float64Array(n), k;
+    for (k = 0; k < n; k++) { w[k] = 0.5 - 0.5 * Math.cos(2 * Math.PI * k / (n - 1)); re[k] = x.i[k] * w[k]; im[k] = x.q[k] * w[k]; }
+    var F = fft(re, im), out = new Float64Array(n);
+    for (k = 0; k < n; k++) {
+      var src = (k + n / 2) % n, mag = Math.hypot(F.re[src], F.im[src]) / n;
+      out[k] = 20 * Math.log10(mag + 1e-9);
+    }
+    return out;
+  }
+  /* Yalnızca GERÇEL kısmın tek taraflı spektrumu (modelin gördüğü) : rfft genliği, n/2+1 bin */
+  function rfftGenlik(realDizi) {
+    var n = realDizi.length, im = new Float64Array(n), F = fft(realDizi, im), out = new Float64Array(n / 2 + 1);
+    for (var k = 0; k <= n / 2; k++) out[k] = Math.hypot(F.re[k], F.im[k]);
+    return out;
+  }
+
+  /* ---- notebooks/jamming_tespiti.ipynb::feat() ile birebir ---- */
+  function ozellik(kanalIQ) {
+    var s = kanalIQ.i, n = s.length, k;                    // np.real(s)
+    var mu = 0; for (k = 0; k < n; k++) mu += s[k]; mu /= n;
+    var v = 0; for (k = 0; k < n; k++) v += (s[k] - mu) * (s[k] - mu); var sd = Math.sqrt(v / n) + 1e-12;
+    var m4 = 0, m3 = 0, en = 0, mx = 0;
+    for (k = 0; k < n; k++) {
+      var z = (s[k] - mu) / sd; m4 += z * z * z * z; m3 += z * z * z; en += s[k] * s[k]; mx = Math.max(mx, Math.abs(s[k]));
+    }
+    var zc = 0, sg = function (x) { return x > 0 ? 1 : (x < 0 ? -1 : 0); };
+    for (k = 1; k < n; k++) zc += Math.abs(sg(s[k]) - sg(s[k - 1])); zc /= 2;
+    var ze = [];
+    for (var b = 0; b < n; b += 50) { var t = 0, c = 0; for (k = b; k < Math.min(b + 50, n); k++) { t += Math.abs(s[k]); c++; } ze.push(t / c); }
+    var zm = ze.reduce(function (a, c) { return a + c; }, 0) / ze.length;
+    var zs = Math.sqrt(ze.reduce(function (a, c) { return a + (c - zm) * (c - zm); }, 0) / ze.length);
+    var F = rfftGenlik(s), arg = 0, fm = 0, fv = 0;
+    for (k = 0; k < F.length; k++) { if (F[k] > F[arg]) arg = k; fm += F[k]; }
+    fm /= F.length; for (k = 0; k < F.length; k++) fv += (F[k] - fm) * (F[k] - fm);
+    return [mu, sd, mx, en / n, m4 / n - 3, m3 / n, zc, zs, arg, Math.sqrt(fv / F.length)];
+  }
+
+  var API = { FS: FS, P: P, SINIFLAR: SINIFLAR, simule: simule, ozellik: ozellik, fft: fft,
+              spektrumKarmasik: spektrumKarmasik, rfftGenlik: rfftGenlik, mulberry32: mulberry32 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SIM = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ISAC öğretici simülasyonu (tek antenli, frekans-bölgesi modeli). SIM.fft gerektirir.
+   Algılama (monostatik, verici yanında): Y = X·H_yankı + gürültü + jammer;  D = Y/X; mesafe için IDFT, hız için DFT.
+   Haberleşme (uzaktaki alıcı):          Z = X·H_kanal + gürültü + jammer;  pilottan kanal kestirimi, EVM, boş-RE enerjisi.
+   Demo ölçekleri küçüktür; sonuç üretmek için değil, fikri göstermek içindir. */
+(function (root) {
+  'use strict';
+  var SIM = root.SIM || (typeof require !== 'undefined' ? require('../rapor_verisi/sablon/sim_core.js') : null);
+  var N = 256, M = 128, DF = 120e3, T = 8.92e-6, FC = 28e9, C = 3e8, LAM = C / FC;
+  var DR = C / (2 * N * DF), DV = LAM / (2 * M * T);
+  var QAM = [-3, -1, 1, 3].map(function (v) { return v / Math.sqrt(10); });
+
+  function kur(seed) {
+    var r = SIM.mulberry32(seed * 2654435761 % 4294967296 + 17);
+    return { u: r, g: function () { var a = r() || 1e-12, b = r(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); } };
+  }
+
+  /* tek çerçeve: tur = yok|barrage|pilot|reaktif|ton|supurme|sahte|doppler ; gNB/UE: jammer hangi alıcıya ulaşıyor */
+  function cerceve(tur, o) {
+    var seed = o.seed || 1, R = kur(seed), RJ = kur(seed + 7777);
+    var NM = N * M, i, n, m;
+    var xr = new Float64Array(NM), xi = new Float64Array(NM), tip = new Uint8Array(NM); /* 0 boş, 1 veri, 2 pilot, 3 sessiz */
+    var trafik = [], d = 1;
+    for (m = 0; m < M; m++) { var z = R.u(); d = d ? (z < 0.10 ? 0 : 1) : (z < 0.3 ? 1 : 0); trafik.push(d); }
+    for (m = 0; m < M; m++) {
+      var pilotSem = (m % 14 === 3 || m % 14 === 10);
+      for (n = 0; n < N; n++) {
+        i = m * N + n;
+        if (pilotSem && n % 4 === 0) { tip[i] = 2; xr[i] = (R.u() < 0.5 ? -1 : 1) / Math.SQRT2; xi[i] = (R.u() < 0.5 ? -1 : 1) / Math.SQRT2; }
+        else if (trafik[m]) {
+          if (R.u() < 0.015) { tip[i] = 3; }
+          else { tip[i] = 1; xr[i] = QAM[(R.u() * 4) | 0]; xi[i] = QAM[(R.u() * 4) | 0]; }
+        }
+      }
+    }
+    /* sahne: hareketli hedefler, sabit yansıtıcılar, öz-girişim */
+    var hedefler = [], nh = 1 + ((R.u() * 3) | 0);
+    for (i = 0; i < nh; i++) hedefler.push({ R: 20 + R.u() * 140, v: (R.u() < 0.5 ? -1 : 1) * (9 + R.u() * 28), a: Math.sqrt(0.1) * (0.8 + R.u() * 0.5) });
+    var yansima = hedefler.slice();
+    for (i = 0; i < 3; i++) yansima.push({ R: 10 + R.u() * 170, v: 0, a: 0.3 });
+    yansima.push({ R: 0, v: 0, a: 1.0 });
+    var sahteler = [];
+    if (tur === 'sahte') sahteler.push({ R: 30 + RJ.u() * 130, v: (RJ.u() < 0.5 ? -1 : 1) * (9 + RJ.u() * 28), a: Math.sqrt(0.1) * (0.8 + RJ.u() * 0.5) });
+    if (tur === 'doppler') sahteler.push({ R: hedefler[0].R, v: hedefler[0].v + (hedefler[0].v > 0 ? -23 : 23), a: hedefler[0].a });
+
+    var gNB = o.gNB !== false, UE = o.UE !== false;
+    var gAlg = 0.5 * Math.pow(10, (o.gurAlg || 0) / 20), gHab = Math.pow(10, (o.gurHab || 0) / 20); /* normal gürültü seviyesi (dB sapma) */
+    var Pa = 0.1 * Math.pow(10, (o.jsAlg == null ? 5 : o.jsAlg) / 10);   /* algılamada: tek hedef yankısına göre */
+    var Pc = Math.pow(10, (o.jsHab == null ? -6 : o.jsHab) / 10);         /* haberleşmede: sinyale göre */
+
+    /* jammer deseni (RE başına birim güçte); tur 'sahte'/'doppler' ayrı işlenir */
+    function desen(rj) {
+      var jr = new Float64Array(NM), ji = new Float64Array(NM);
+      function ekle(i, g) { jr[i] += g * rj.g() / Math.SQRT2; ji[i] += g * rj.g() / Math.SQRT2; }
+      for (var m = 0; m < M; m++) {
+        for (var n = 0; n < N; n++) {
+          var i = m * N + n;
+          if (tur === 'barrage') ekle(i, 1);
+          else if (tur === 'pilot') { if (tip[i] === 2) ekle(i, 1); }
+          else if (tur === 'reaktif') { if (m > 0 && trafik[m - 1]) ekle(i, 1); }
+        }
+        if (tur === 'ton') { var f = 2 * Math.PI * 0.137 * m, g = Math.sqrt(N / 2);[61, 62].forEach(function (k) { jr[m * N + k] = g * Math.cos(f + k); ji[m * N + k] = g * Math.sin(f + k); }); }
+        if (tur === 'supurme') { var k0 = (m * 5) % N, g2 = Math.sqrt(N / 4); for (var q = 0; q < 4; q++) { var kk = (k0 + q) % N, ph = 2 * Math.PI * rj.u(); jr[m * N + kk] = g2 * Math.cos(ph); ji[m * N + kk] = g2 * Math.sin(ph); } }
+      }
+      return [jr, ji];
+    }
+
+    /* ---- algılama alıcısı ---- */
+    var yr = new Float64Array(NM), yi = new Float64Array(NM);
+    function yankiEkle(h, hedefR, hedefI) {
+      var tau = 2 * h.R / C, fd = 2 * h.v / LAM, en = [], em = [], k;
+      for (k = 0; k < N; k++) en.push([Math.cos(-2 * Math.PI * k * DF * tau), Math.sin(-2 * Math.PI * k * DF * tau)]);
+      for (k = 0; k < M; k++) em.push([Math.cos(2 * Math.PI * fd * k * T), Math.sin(2 * Math.PI * fd * k * T)]);
+      for (var m = 0; m < M; m++) for (var n = 0; n < N; n++) {
+        var i = m * N + n, a = en[n][0] * em[m][0] - en[n][1] * em[m][1], b = en[n][0] * em[m][1] + en[n][1] * em[m][0];
+        hedefR[i] += h.a * (xr[i] * a - xi[i] * b); hedefI[i] += h.a * (xr[i] * b + xi[i] * a);
+      }
+    }
+    yansima.forEach(function (h) { yankiEkle(h, yr, yi); });
+    if (gNB) sahteler.forEach(function (h) { yankiEkle(h, yr, yi); });
+    for (i = 0; i < NM; i++) { yr[i] += R.g() / Math.SQRT2 * gAlg; yi[i] += R.g() / Math.SQRT2 * gAlg; }
+    if (gNB && tur !== 'yok' && tur !== 'sahte' && tur !== 'doppler') { var J = desen(RJ), s = Math.sqrt(Pa); for (i = 0; i < NM; i++) { yr[i] += s * J[0][i]; yi[i] += s * J[1][i]; } }
+
+    /* mesafe-hız haritası */
+    var wn = [], wm = [];
+    for (n = 0; n < N; n++) wn.push(0.5 - 0.5 * Math.cos(2 * Math.PI * n / (N - 1)));
+    for (m = 0; m < M; m++) wm.push(0.5 - 0.5 * Math.cos(2 * Math.PI * m / (M - 1)));
+    var NR = 48, prof = [];
+    for (m = 0; m < M; m++) {
+      var re = new Float64Array(N), im = new Float64Array(N);
+      for (n = 0; n < N; n++) {
+        i = m * N + n; var p = xr[i] * xr[i] + xi[i] * xi[i];
+        if (p > 1e-9) { re[n] = (yr[i] * xr[i] + yi[i] * xi[i]) / p * wn[n]; im[n] = -((yi[i] * xr[i] - yr[i] * xi[i]) / p) * wn[n]; } /* eşlenik: IDFT = eşlenik(DFT(eşlenik)) */
+      }
+      var F = SIM.fft(re, im); prof.push([F.re.slice(0, NR), F.im.slice(0, NR)]);
+    }
+    var harita = [];
+    for (var rb = 0; rb < NR; rb++) {
+      var ar = new Float64Array(M), ai = new Float64Array(M);
+      for (m = 0; m < M; m++) { ar[m] = prof[m][0][rb] * wm[m]; ai[m] = -prof[m][1][rb] * wm[m]; }
+      var G = SIM.fft(ar, ai), col = new Float64Array(M);
+      for (var v = 0; v < M; v++) { var src = (v + M / 2) % M; col[v] = 10 * Math.log10((G.re[src] * G.re[src] + G.im[src] * G.im[src]) / (N * M) + 1e-12); }
+      harita.push(col);
+    }
+    var tum = []; for (rb = 2; rb < NR; rb++) for (v = 0; v < M; v++) tum.push(harita[rb][v]);
+    tum.sort(function (a, b) { return a - b; }); var taban = tum[(tum.length / 2) | 0];
+    var tepeler = [];
+    for (rb = 2; rb < NR - 1; rb++) for (v = 1; v < M - 1; v++) {
+      if (Math.abs(v - M / 2) <= 1) continue; /* sıfır-hız (sabit yansımalar) hariç */
+      var val = harita[rb][v]; if (val < taban + 24) continue;
+      var tepe = true;
+      for (var dr = -2; dr <= 2 && tepe; dr++) for (var dv = -2; dv <= 2; dv++) { var a1 = rb + dr, b1 = v + dv; if ((dr || dv) && a1 >= 0 && a1 < NR && b1 >= 0 && b1 < M && harita[a1][b1] > val) { tepe = false; break; } }
+      if (tepe) tepeler.push([rb, v]);
+    }
+
+    /* ---- haberleşme alıcısı ---- */
+    /* normal kanal her çerçevede farklı: 2-3 yansıma, rastgele güç/gecikme (CP içinde) */
+    var RC = kur(seed + 31), yol = [], ny = 2 + ((RC.u() * 2) | 0);
+    for (i = 0; i < ny; i++) yol.push([0.15 + 0.55 * RC.u(), (40 + 260 * RC.u()) * 1e-9, 2 * Math.PI * RC.u()]);
+    var hr = new Float64Array(N), hi = new Float64Array(N);
+    for (n = 0; n < N; n++) { hr[n] = 1; yol.forEach(function (y) { var ph = y[2] - 2 * Math.PI * n * DF * y[1]; hr[n] += y[0] * Math.cos(ph); hi[n] += y[0] * Math.sin(ph); }); }
+    var zr = new Float64Array(NM), zi = new Float64Array(NM), sg = Math.sqrt(0.01 / 2) * gHab;
+    for (m = 0; m < M; m++) for (n = 0; n < N; n++) { i = m * N + n; zr[i] = xr[i] * hr[n] - xi[i] * hi[n] + sg * RC.g(); zi[i] = xr[i] * hi[n] + xi[i] * hr[n] + sg * RC.g(); }
+    if (UE && tur !== 'yok') {
+      var sc = Math.sqrt(Pc);
+      if (tur === 'sahte' || tur === 'doppler') { /* gecikmeli kopya, CP içinde: kanal kestirimi bunu "kanal" sayar */
+        for (m = 0; m < M; m++) for (n = 0; n < N; n++) { i = m * N + n; var ph = -2 * Math.PI * n * DF * 150e-9, c = Math.cos(ph), s1 = Math.sin(ph); zr[i] += sc * (xr[i] * c - xi[i] * s1); zi[i] += sc * (xr[i] * s1 + xi[i] * c); }
+      } else { var Jc = desen(kur(seed + 999)); for (i = 0; i < NM; i++) { zr[i] += sc * Jc[0][i]; zi[i] += sc * Jc[1][i]; } }
+    }
+    var er = new Float64Array(N), ei = new Float64Array(N), say = new Float64Array(N), pil = [];
+    for (m = 0; m < M; m++) { if (!(m % 14 === 3 || m % 14 === 10)) continue; var satir = []; for (n = 0; n < N; n += 4) { i = m * N + n; var qr = zr[i] * xr[i] + zi[i] * xi[i], qi = zi[i] * xr[i] - zr[i] * xi[i]; er[n] += qr; ei[n] += qi; say[n]++; satir.push([qr, qi]); } pil.push(satir); }
+    for (n = 0; n < N; n += 4) { er[n] /= say[n]; ei[n] /= say[n]; }
+    var kr = new Float64Array(N), ki = new Float64Array(N);
+    for (n = 0; n < N; n++) { var a0 = n - n % 4, a2 = Math.min(a0 + 4, N - 4), t = (n % 4) / 4; kr[n] = er[a0] * (1 - t) + er[a2] * t; ki[n] = ei[a0] * (1 - t) + ei[a2] * t; }
+    var pr = 0, pn = 0; pil.forEach(function (s) { s.forEach(function (q, j) { var n = j * 4; pr += (q[0] - er[n]) * (q[0] - er[n]) + (q[1] - ei[n]) * (q[1] - ei[n]); pn++; }); });
+    var hata = 0, nv = 0, bos = 0, nb = 0, takim = [];
+    function yakin(v) { var b = QAM[0]; for (var k = 1; k < 4; k++) if (Math.abs(v - QAM[k]) < Math.abs(v - b)) b = QAM[k]; return b; }
+    for (m = 0; m < M; m++) for (n = 0; n < N; n++) {
+      i = m * N + n;
+      if (tip[i] === 3) { bos += zr[i] * zr[i] + zi[i] * zi[i]; nb++; }
+      else if (tip[i] === 1) {
+        var p = kr[n] * kr[n] + ki[n] * ki[n] + 1e-9, qr = (zr[i] * kr[n] + zi[i] * ki[n]) / p, qi = (zi[i] * kr[n] - zr[i] * ki[n]) / p;
+        var dr1 = qr - yakin(qr), di1 = qi - yakin(qi); hata += dr1 * dr1 + di1 * di1; nv++;
+        if (nv % 29 === 0 && takim.length < 700) takim.push([qr, qi]);
+      }
+    }
+    return {
+      harita: harita, taban: taban, tepeSayisi: tepeler.length, tepeler: tepeler, hedefler: hedefler, sahteler: sahteler,
+      evm: Math.sqrt(hata / Math.max(1, nv)) * 100, bosRE: 10 * Math.log10(bos / Math.max(1, nb) / 0.01), pilotHata: 10 * Math.log10(pr / Math.max(1, pn)), takim: takim,
+      DR: DR, DV: DV, M: M, NR: NR
+    };
+  }
+
+  /* eşikler YALNIZ normal çerçevelerden: her özniteliğin n normal denemedeki en büyüğü */
+  function kalibre(n) {
+    var e = { taban: -999, tepe: 0, evm: 0, bosRE: -999, pilotHata: -999 };
+    for (var k = 0; k < n; k++) {
+      var f = cerceve('yok', { seed: 50000 + k });
+      e.taban = Math.max(e.taban, f.taban); e.tepe = Math.max(e.tepe, f.tepeSayisi); e.evm = Math.max(e.evm, f.evm); e.bosRE = Math.max(e.bosRE, f.bosRE); e.pilotHata = Math.max(e.pilotHata, f.pilotHata);
+    }
+    return e;
+  }
+  function karar(f, e) {
+    var alg = [], hab = [];
+    if (f.taban > e.taban + 0.2) alg.push('gürültü tabanı yükseldi');
+    if (f.tepeSayisi > e.tepe) alg.push('beklenenden çok hedef');
+    if (f.evm > e.evm * 1.05) hab.push('hata vektörü (EVM) arttı');
+    if (f.bosRE > e.bosRE + 0.5) hab.push('boş kaynaklarda enerji');
+    if (f.pilotHata > e.pilotHata + 0.5) hab.push('pilotlar tutarsız');
+    return { alg: alg, hab: hab };
+  }
+  var API = { cerceve: cerceve, kalibre: kalibre, karar: karar, N: N, M: M, DR: DR, DV: DV };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ISAC = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+var OLC = {"bolme":{"egitim":2000,"kalibrasyon":1000,"test":1000},"temsil":{"I (bugünkü 10 öznitelik)":{"Enerji eşiği":{"constant":{"auroc":0.994,"tpr@1":97.5,"gercek_fpr@1":0.8,"tpr@5":98.1,"gercek_fpr@5":4.5},"tone":{"auroc":0.9716,"tpr@1":92.1,"gercek_fpr@1":0.8,"tpr@5":93.6,"gercek_fpr@5":4.5},"sweep":{"auroc":0.9708,"tpr@1":91.5,"gercek_fpr@1":0.8,"tpr@5":93.3,"gercek_fpr@5":4.5},"pulse":{"auroc":0.9882,"tpr@1":95.5,"gercek_fpr@1":0.8,"tpr@5":96.7,"gercek_fpr@5":4.5}},"Isolation Forest":{"constant":{"auroc":0.9998,"tpr@1":99.3,"gercek_fpr@1":0.5,"tpr@5":99.8,"gercek_fpr@5":3.6},"tone":{"auroc":0.9852,"tpr@1":94.3,"gercek_fpr@1":0.5,"tpr@5":95.4,"gercek_fpr@5":3.6},"sweep":{"auroc":0.9852,"tpr@1":93.7,"gercek_fpr@1":0.5,"tpr@5":95.7,"gercek_fpr@5":3.6},"pulse":{"auroc":0.9995,"tpr@1":98.1,"gercek_fpr@1":0.5,"tpr@5":99.5,"gercek_fpr@5":3.6}},"LOF":{"constant":{"auroc":0.9999,"tpr@1":99.9,"gercek_fpr@1":0.6,"tpr@5":99.9,"gercek_fpr@5":4.8},"tone":{"auroc":0.9879,"tpr@1":95.6,"gercek_fpr@1":0.6,"tpr@5":96.4,"gercek_fpr@5":4.8},"sweep":{"auroc":0.9859,"tpr@1":95.3,"gercek_fpr@1":0.6,"tpr@5":96.0,"gercek_fpr@5":4.8},"pulse":{"auroc":0.9998,"tpr@1":99.6,"gercek_fpr@1":0.6,"tpr@5":99.9,"gercek_fpr@5":4.8}},"One-class SVM":{"constant":{"auroc":1.0,"tpr@1":99.9,"gercek_fpr@1":0.3,"tpr@5":99.9,"gercek_fpr@5":4.9},"tone":{"auroc":0.985,"tpr@1":95.3,"gercek_fpr@1":0.3,"tpr@5":96.4,"gercek_fpr@5":4.9},"sweep":{"auroc":0.9847,"tpr@1":95.2,"gercek_fpr@1":0.3,"tpr@5":96.1,"gercek_fpr@5":4.9},"pulse":{"auroc":0.9997,"tpr@1":99.3,"gercek_fpr@1":0.3,"tpr@5":99.9,"gercek_fpr@5":4.9}},"Mahalanobis":{"constant":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.7,"tpr@5":100.0,"gercek_fpr@5":3.7},"tone":{"auroc":0.9872,"tpr@1":95.1,"gercek_fpr@1":0.7,"tpr@5":96.2,"gercek_fpr@5":3.7},"sweep":{"auroc":0.9965,"tpr@1":96.7,"gercek_fpr@1":0.7,"tpr@5":98.1,"gercek_fpr@5":3.7},"pulse":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.7,"tpr@5":100.0,"gercek_fpr@5":3.7}}},"I + Q (20 öznitelik)":{"Enerji eşiği":{"constant":{"auroc":0.994,"tpr@1":97.5,"gercek_fpr@1":0.8,"tpr@5":98.1,"gercek_fpr@5":4.5},"tone":{"auroc":0.9716,"tpr@1":92.1,"gercek_fpr@1":0.8,"tpr@5":93.6,"gercek_fpr@5":4.5},"sweep":{"auroc":0.9708,"tpr@1":91.5,"gercek_fpr@1":0.8,"tpr@5":93.3,"gercek_fpr@5":4.5},"pulse":{"auroc":0.9882,"tpr@1":95.5,"gercek_fpr@1":0.8,"tpr@5":96.7,"gercek_fpr@5":4.5}},"Isolation Forest":{"constant":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.4,"tpr@5":100.0,"gercek_fpr@5":4.1},"tone":{"auroc":0.9887,"tpr@1":95.4,"gercek_fpr@1":0.4,"tpr@5":96.4,"gercek_fpr@5":4.1},"sweep":{"auroc":0.9888,"tpr@1":95.1,"gercek_fpr@1":0.4,"tpr@5":96.1,"gercek_fpr@5":4.1},"pulse":{"auroc":1.0,"tpr@1":99.9,"gercek_fpr@1":0.4,"tpr@5":100.0,"gercek_fpr@5":4.1}},"LOF":{"constant":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.9,"tpr@5":100.0,"gercek_fpr@5":4.5},"tone":{"auroc":0.9911,"tpr@1":96.1,"gercek_fpr@1":0.9,"tpr@5":97.2,"gercek_fpr@5":4.5},"sweep":{"auroc":0.9893,"tpr@1":95.5,"gercek_fpr@1":0.9,"tpr@5":96.4,"gercek_fpr@5":4.5},"pulse":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.9,"tpr@5":100.0,"gercek_fpr@5":4.5}},"One-class SVM":{"constant":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.4,"tpr@5":100.0,"gercek_fpr@5":3.6},"tone":{"auroc":0.9903,"tpr@1":95.9,"gercek_fpr@1":0.4,"tpr@5":97.0,"gercek_fpr@5":3.6},"sweep":{"auroc":0.988,"tpr@1":95.4,"gercek_fpr@1":0.4,"tpr@5":96.3,"gercek_fpr@5":3.6},"pulse":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.4,"tpr@5":100.0,"gercek_fpr@5":3.6}},"Mahalanobis":{"constant":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.5,"tpr@5":100.0,"gercek_fpr@5":4.4},"tone":{"auroc":0.9913,"tpr@1":95.5,"gercek_fpr@1":0.5,"tpr@5":96.9,"gercek_fpr@5":4.4},"sweep":{"auroc":0.9985,"tpr@1":96.9,"gercek_fpr@1":0.5,"tpr@5":98.8,"gercek_fpr@5":4.4},"pulse":{"auroc":1.0,"tpr@1":100.0,"gercek_fpr@1":0.5,"tpr@5":100.0,"gercek_fpr@5":4.4}}}},"amp_egrisi":{"constant":[[0.1,96.0],[0.2,100.0],[0.3,100.0],[0.4,100.0],[0.5,100.0],[0.6,100.0],[0.7,100.0],[0.8,100.0],[0.9,100.0],[1.0,100.0],[1.1,100.0],[1.2,100.0],[1.3,100.0],[1.4,100.0],[1.5,100.0],[1.6,100.0],[1.7,100.0],[1.8,100.0],[1.9,100.0],[2.0,100.0]],"tone":[[0.1,14.7],[0.2,93.3],[0.3,100.0],[0.4,100.0],[0.5,100.0],[0.6,100.0],[0.7,100.0],[0.8,100.0],[0.9,100.0],[1.0,100.0],[1.1,100.0],[1.2,100.0],[1.3,100.0],[1.4,100.0],[1.5,100.0],[1.6,100.0],[1.7,100.0],[1.8,100.0],[1.9,100.0],[2.0,100.0]],"sweep":[[0.1,18.7],[0.2,96.0],[0.3,100.0],[0.4,100.0],[0.5,100.0],[0.6,100.0],[0.7,100.0],[0.8,100.0],[0.9,100.0],[1.0,100.0],[1.1,100.0],[1.2,100.0],[1.3,100.0],[1.4,100.0],[1.5,100.0],[1.6,100.0],[1.7,100.0],[1.8,100.0],[1.9,100.0],[2.0,100.0]],"pulse":[[0.1,90.7],[0.2,100.0],[0.3,100.0],[0.4,100.0],[0.5,100.0],[0.6,100.0],[0.7,100.0],[0.8,100.0],[0.9,100.0],[1.0,100.0],[1.1,100.0],[1.2,100.0],[1.3,100.0],[1.4,100.0],[1.5,100.0],[1.6,100.0],[1.7,100.0],[1.8,100.0],[1.9,100.0],[2.0,100.0]]},"skorlar":{"kalibrasyon":[0.4485,0.3873,0.4962,0.4006,0.4303,0.5975,0.4669,0.4649,0.3924,0.4079,0.5565,0.4445,0.4563,0.4942,0.4971,0.4085,0.4174,0.4452,0.4528,0.3896,0.4592,0.4815,0.4885,0.4196,0.4288,0.4667,0.4365,0.4072,0.3932,0.421,0.5107,0.4124,0.4968,0.4319,0.4212,0.4409,0.3993,0.4694,0.4695,0.4817,0.4159,0.4749,0.3918,0.4353,0.487,0.4362,0.4237,0.428,0.4341,0.4214,0.4947,0.4178,0.4432,0.5474,0.4546,0.4597,0.3998,0.4237,0.4564,0.4463,0.4853,0.4605,0.4392,0.4128,0.4902,0.412,0.4378,0.4113,0.4104,0.4916,0.5003,0.493,0.4205,0.3895,0.3906,0.4121,0.3961,0.4869,0.4988,0.3867,0.5655,0.5451,0.3933,0.4162,0.3962,0.4856,0.4664,0.5092,0.4171,0.4314,0.3947,0.4037,0.395,0.4192,0.4179,0.4272,0.4481,0.49,0.4048,0.4226,0.4049,0.449,0.4506,0.4615,0.5415,0.4167,0.4032,0.443,0.4274,0.4291,0.4597,0.4038,0.4832,0.4898,0.4031,0.3908,0.4439,0.4006,0.5293,0.4866,0.4564,0.4198,0.4023,0.4253,0.4365,0.4009,0.3809,0.4569,0.4239,0.4768,0.4771,0.4479,0.5797,0.5203,0.3925,0.4257,0.4017,0.437,0.4456,0.4545,0.4649,0.4379,0.5631,0.5407,0.491,0.4006,0.4887,0.4296,0.4423,0.398,0.4123,0.4196,0.4379,0.4983,0.4648,0.3988,0.4338,0.4935,0.4676,0.4206,0.5944,0.3796,0.4537,0.455,0.4316,0.519,0.4395,0.4375,0.4167,0.4464,0.4804,0.4415,0.42,0.4095,0.4106,0.4451,0.4459,0.4434,0.3932,0.4634,0.4342,0.4328,0.413,0.4329,0.4317,0.4765,0.4007,0.4273,0.5671,0.4366,0.3856,0.5558,0.4582,0.4771,0.4874,0.4609,0.4701,0.4117,0.4636,0.4393,0.6064,0.4161,0.5014,0.4491,0.4349,0.5017,0.4289,0.4231,0.4434,0.3914,0.5026,0.4284,0.4116,0.4344,0.4758,0.4387,0.4132,0.4656,0.4706,0.4168,0.4376,0.4204,0.4238,0.4899,0.3785,0.4572,0.5976,0.4794,0.5267,0.4312,0.4244,0.3984,0.4971,0.5263,0.458,0.4055,0.4852,0.4271,0.5036,0.4115,0.4233,0.4443,0.4697,0.5887,0.4676,0.4197,0.4819,0.4532,0.407,0.4913,0.4611,0.3905,0.4563,0.4785,0.4766,0.3872,0.4559,0.5388,0.5476,0.4485,0.4443,0.4721,0.4345,0.4403,0.4887,0.3985,0.4144,0.4241,0.398,0.3973,0.4429,0.4463,0.3842,0.4149,0.4359,0.471,0.3859,0.4114,0.5297,0.4423,0.5406,0.5749,0.5364,0.5028,0.4525,0.4517,0.4529,0.431,0.4095,0.4289,0.5109,0.4183,0.4721,0.5019,0.4037,0.5205,0.4181,0.4342,0.5445,0.394,0.4149,0.4605,0.4268,0.4059,0.4983,0.4236,0.3958,0.4219,0.5018,0.4837,0.4506,0.4056,0.4171,0.506,0.4573,0.44,0.5109,0.4629,0.5013,0.4315,0.4376,0.4116,0.4319,0.5203,0.3919,0.5863,0.3872,0.394,0.4373,0.394,0.3908,0.3959,0.5457,0.4294,0.4335,0.4156,0.4432,0.4836,0.4823,0.4295,0.4724,0.4176,0.4463,0.4203,0.4136,0.4356,0.3989,0.4871,0.5552,0.4369,0.4293,0.4384,0.5104,0.4059,0.4206,0.4514,0.3981,0.4279,0.4136,0.4815,0.5024,0.4316,0.4893,0.4363,0.5293,0.4539,0.4611,0.4655,0.4532,0.4498,0.4578,0.4272,0.408,0.4244,0.4501,0.4699,0.4379,0.5295,0.4062,0.5406,0.471,0.4056,0.4113,0.4366,0.5466,0.4179,0.406,0.4237,0.4361,0.3973,0.4695,0.6282,0.4152,0.6121,0.4037,0.4124,0.5394,0.5274,0.4577,0.4812,0.4021,0.4384,0.4256,0.4316,0.4307,0.4597,0.4289,0.4372,0.4377,0.4414,0.4619,0.4163,0.4615,0.4373,0.5014,0.4263,0.4292,0.4,0.4242,0.5645,0.3834,0.3953,0.3886,0.4172,0.4806,0.4333,0.5772,0.4014,0.4678,0.4102,0.4148,0.4129,0.5313,0.4444,0.4303,0.4012,0.4351,0.4086,0.502,0.3975,0.4511,0.4655,0.4094,0.4849,0.4133,0.5925,0.4853,0.5182,0.4273,0.4841,0.4548,0.5438,0.4171,0.4642,0.4185,0.4273,0.4096,0.4233,0.4622,0.4031,0.5123,0.409,0.5114,0.4858,0.422,0.5404,0.4799,0.519,0.5308,0.4217,0.4372,0.4589,0.4475,0.3922,0.4119,0.4325,0.5538,0.5586,0.4565,0.4251,0.4875,0.4551,0.5428,0.4397,0.4332,0.4236,0.4384,0.4067,0.5087,0.3821,0.5081,0.5096,0.4072,0.4452,0.4193,0.4193,0.4207,0.4462,0.4218,0.4165,0.4607,0.5555,0.5621,0.4126,0.4206,0.4565,0.445,0.429,0.3939,0.4554,0.415,0.4113,0.4569,0.4303,0.5015,0.4781,0.5631,0.4104,0.4554,0.5439,0.4155,0.396,0.4029,0.492,0.4442,0.4618,0.4699,0.4955,0.4027,0.4607,0.45,0.4742,0.402,0.5429,0.4861,0.4148,0.5297,0.4661,0.4148,0.4151,0.4284,0.3976,0.3896,0.5104,0.4114,0.5223,0.4372,0.4616,0.4303,0.4447,0.4703,0.4296,0.4131,0.4383,0.3998,0.4512,0.6072,0.3864,0.388,0.4188,0.4603,0.4035,0.4159,0.4185,0.439,0.3888,0.4298,0.3838,0.434,0.4188,0.4601,0.4376,0.4461,0.4101,0.4351,0.4164,0.4102,0.4211,0.4192,0.5366,0.488,0.402,0.4809,0.409,0.5122,0.496,0.3885,0.4341,0.4356,0.4619,0.3872,0.4343,0.568,0.4175,0.5181,0.4451,0.445,0.4335,0.3905,0.4528,0.4418,0.4581,0.3975,0.4491,0.4415,0.5187,0.4051,0.4064,0.4135,0.4374,0.4212,0.4065,0.4552,0.5377,0.4425,0.5254,0.551,0.4217,0.483,0.4757,0.5645,0.4119,0.4305,0.4366,0.4202,0.5285,0.4283,0.4656,0.4803,0.4562,0.4354,0.4541,0.4162,0.474,0.47,0.4121,0.4098,0.4375,0.3843,0.5048,0.5438,0.5414,0.4417,0.4783,0.4504,0.3825,0.4959,0.4804,0.4277,0.4691,0.4362,0.5596,0.463,0.4164,0.4539,0.4709,0.4211,0.489,0.4124,0.4739,0.4225,0.482,0.5013,0.4216,0.5205,0.4447,0.4377,0.4263,0.456,0.4245,0.5092,0.4016,0.4412,0.4122,0.4466,0.4356,0.4376,0.5094,0.4828,0.4174,0.3951,0.4202,0.4362,0.4112,0.545,0.4855,0.4159,0.4064,0.453,0.4866,0.4024,0.4137,0.4692,0.4314,0.4083,0.5023,0.4824,0.4989,0.4031,0.4895,0.4343,0.3858,0.4755,0.4758,0.4488,0.4271,0.4955,0.4931,0.4655,0.4504,0.456,0.4994,0.4446,0.4247,0.468,0.4615,0.434,0.4323,0.4381,0.5352,0.4152,0.4474,0.4053,0.4174,0.4345,0.4454,0.4501,0.4247,0.4744,0.4321,0.4038,0.402,0.406,0.3827,0.4213,0.4804,0.5103,0.4386,0.4831,0.425,0.595,0.413,0.4154,0.4586,0.4162,0.4449,0.4676,0.4074,0.4303,0.3958,0.3889,0.4871,0.4201,0.4721,0.3913,0.4082,0.436,0.4235,0.4448,0.4158,0.4709,0.4337,0.5717,0.4537,0.4023,0.4233,0.539,0.4669,0.5716,0.4446,0.4194,0.4253,0.4946,0.4979,0.4167,0.5612,0.4759,0.4723,0.403,0.4177,0.4629,0.3951,0.4732,0.4104,0.5659,0.4048,0.4154,0.6083,0.4225,0.4427,0.3972,0.3943,0.568,0.4674,0.4065,0.5911,0.3886,0.3976,0.4241,0.4067,0.4874,0.4486,0.4003,0.4283,0.4258,0.3984,0.4929,0.3875,0.4537,0.4815,0.4318,0.4134,0.4656,0.488,0.4677,0.3992,0.4677,0.4954,0.4463,0.4211,0.442,0.4072,0.404,0.4153,0.4939,0.4204,0.4728,0.4866,0.4102,0.4876,0.4285,0.4379,0.464,0.447,0.4655,0.4039,0.3963,0.4748,0.4019,0.5309,0.4038,0.4421,0.4711,0.4224,0.4272,0.462,0.503,0.4083,0.4201,0.5003,0.4399,0.4227,0.4477,0.3965,0.3842,0.4141,0.4781,0.4798,0.4932,0.4985,0.4115,0.4447,0.4757,0.4164,0.4576,0.4267,0.4666,0.4576,0.4663,0.5637,0.4224,0.4891,0.4117,0.4386,0.4001,0.4437,0.427,0.3873,0.4483,0.4301,0.4431,0.4445,0.5109,0.4788,0.4248,0.4206,0.451,0.5604,0.4362,0.4308,0.4163,0.4033,0.4807,0.5905,0.4933,0.5078,0.4149,0.4731,0.4203,0.428,0.4596,0.4472,0.4026,0.3889,0.5371,0.5204,0.5289,0.4205,0.4569,0.3901,0.5098,0.4102,0.504,0.4799,0.4641,0.4671,0.4604,0.4682,0.4597,0.4318,0.4079,0.3976,0.4452,0.4287,0.506,0.4253,0.4912,0.5284,0.4479,0.6209,0.418,0.4323,0.4257,0.4168,0.4426,0.3953,0.4309,0.4843,0.5,0.4021,0.4222,0.4594,0.4538,0.4249,0.3948,0.5403,0.4353,0.4608,0.4986,0.4242,0.4721,0.4498,0.4195,0.4624,0.4881,0.3997,0.4463,0.4764,0.443,0.4292,0.4234,0.4564,0.4787,0.426,0.4231,0.4092,0.452,0.4669,0.413,0.4921,0.4564,0.4753,0.4342,0.407,0.4073,0.3998,0.4325,0.5233,0.5032,0.4585,0.5161,0.447,0.4512,0.4382,0.4979,0.4038,0.4722,0.4694,0.5539,0.4451,0.3878,0.4913,0.4363,0.4556,0.4294,0.4151,0.541,0.4305,0.4431,0.424],"normal_test":[0.4711,0.4377,0.4139,0.4656,0.5114,0.3996,0.4928,0.5105,0.5093,0.4946,0.394,0.4955,0.4714,0.4275,0.3972,0.4323,0.3814,0.4419,0.4692,0.4826,0.4412,0.4031,0.4975,0.4822,0.4735,0.5368,0.3963,0.4408,0.4199,0.4722,0.4321,0.4174,0.5119,0.3876,0.397,0.5113,0.4397,0.515,0.4141,0.4039,0.4368,0.444,0.5943,0.427,0.5336,0.4154,0.5074,0.4183,0.3908,0.4021,0.4211,0.5129,0.4552,0.4486,0.4428,0.4532,0.4066,0.4192,0.5035,0.4662,0.4763,0.5438,0.4777,0.4359,0.4034,0.5302,0.4027,0.462,0.3809,0.4697,0.4166,0.4941,0.4842,0.4639,0.4289,0.446,0.4525,0.441,0.4353,0.4382,0.5014,0.4137,0.481,0.4384,0.4352,0.4498,0.4196,0.4559,0.4535,0.4777,0.5167,0.4118,0.4116,0.4129,0.585,0.4362,0.434,0.5128,0.4859,0.4318,0.4382,0.406,0.4015,0.5203,0.4245,0.4012,0.3937,0.4451,0.47,0.3921,0.4035,0.5296,0.4954,0.4799,0.4078,0.436,0.4245,0.4523,0.5388,0.4829,0.397,0.4158,0.4494,0.4293,0.414,0.4446,0.5869,0.4249,0.4207,0.3889,0.4082,0.5048,0.491,0.4501,0.4299,0.4244,0.4181,0.4331,0.4644,0.4526,0.4156,0.4459,0.4265,0.5292,0.4223,0.4434,0.3925,0.5536,0.4499,0.4411,0.392,0.4266,0.4373,0.504,0.3982,0.4684,0.4561,0.426,0.4254,0.4904,0.4589,0.468,0.4704,0.4544,0.3921,0.4018,0.416,0.5523,0.3944,0.4264,0.4827,0.4597,0.4495,0.5071,0.4639,0.5136,0.4293,0.4101,0.4823,0.3996,0.4232,0.4438,0.4146,0.4552,0.5194,0.4579,0.4226,0.3937,0.4189,0.4998,0.4379,0.394,0.4821,0.4179,0.4631,0.3849,0.4,0.4049,0.4208,0.3838,0.4117,0.4257,0.5847,0.5066,0.4324,0.4541,0.4174,0.4495,0.4733,0.4463,0.5366,0.4113,0.5569,0.3868,0.4905,0.4827,0.4979,0.4272,0.4775,0.5624,0.3941,0.4524,0.4823,0.4607,0.4958,0.4819,0.4745,0.4047,0.4141,0.4356,0.5466,0.4509,0.4203,0.4685,0.3771,0.445,0.3991,0.433,0.3965,0.4789,0.4738,0.4351,0.4586,0.4079,0.4356,0.4064,0.3918,0.5331,0.4469,0.4912,0.4314,0.4781,0.4538,0.4315,0.4117,0.4959,0.4477,0.4287,0.401,0.4027,0.4693,0.4917,0.4468,0.4538,0.4138,0.5066,0.433,0.4029,0.5124,0.5862,0.4054,0.4488,0.4176,0.4677,0.4,0.4452,0.4643,0.4507,0.4482,0.4152,0.4403,0.4224,0.4041,0.4347,0.3956,0.4417,0.4319,0.449,0.4495,0.4128,0.3955,0.3987,0.498,0.3923,0.4569,0.458,0.4095,0.4525,0.5719,0.4117,0.4785,0.3914,0.4262,0.4701,0.4188,0.4683,0.4488,0.4626,0.4022,0.4333,0.4303,0.4671,0.58,0.4416,0.4911,0.4344,0.3882,0.4502,0.4566,0.4846,0.4273,0.3981,0.4017,0.4526,0.4965,0.4391,0.4328,0.4135,0.4773,0.4522,0.3867,0.4362,0.43,0.4127,0.5735,0.487,0.4218,0.3919,0.4168,0.4183,0.4382,0.4708,0.4859,0.4217,0.4163,0.389,0.4315,0.4697,0.4107,0.3959,0.4319,0.484,0.4239,0.4255,0.4666,0.4143,0.4434,0.3915,0.4198,0.5083,0.4095,0.42,0.4366,0.4833,0.4327,0.4769,0.4688,0.4263,0.4479,0.4586,0.4114,0.4344,0.4061,0.4185,0.3844,0.4239,0.5194,0.393,0.456,0.4961,0.4018,0.4328,0.426,0.3877,0.4146,0.4401,0.4376,0.4772,0.4333,0.4348,0.4648,0.4374,0.451,0.4393,0.4155,0.4562,0.4183,0.4174,0.4047,0.4478,0.4826,0.4023,0.5099,0.4231,0.4731,0.4916,0.4853,0.4576,0.4329,0.4433,0.4344,0.4244,0.4978,0.4085,0.461,0.4437,0.5394,0.4497,0.4762,0.4775,0.4741,0.4423,0.4728,0.4142,0.4172,0.5307,0.4602,0.4531,0.469,0.395,0.49,0.3946,0.496,0.4478,0.4001,0.4674,0.5166,0.5645,0.4891,0.4891,0.458,0.4812,0.4794,0.4621,0.4495,0.5034,0.4679,0.5133,0.4252,0.3902,0.4134,0.4342,0.3976,0.4539,0.4138,0.4572,0.4379,0.4264,0.4446,0.4036,0.4794,0.4644,0.4029,0.4125,0.4609,0.4794,0.3963,0.5187,0.4379,0.4286,0.4463,0.4314,0.534,0.5111,0.3996,0.4088,0.4197,0.5311,0.4188,0.4635,0.4419,0.4713,0.4816,0.4587,0.4144,0.4477,0.415,0.4481,0.5079,0.409,0.4261,0.4318,0.4178,0.407,0.4243,0.4221,0.4941,0.4588,0.3991,0.4218,0.4286,0.4268,0.5392,0.47,0.4359,0.4245,0.4294,0.449,0.5416,0.4251,0.4578,0.3848,0.408,0.4278,0.3996,0.4595,0.4498,0.3978,0.4388,0.4188,0.4238,0.4162,0.4345,0.527,0.4982,0.4701,0.4564,0.4193,0.4246,0.545,0.4183,0.4188,0.4577,0.4324,0.4322,0.4399,0.4123,0.4208,0.5172,0.4196,0.381,0.4258,0.4241,0.4274,0.434,0.5626,0.4234,0.3912,0.414,0.4873,0.4122,0.4497,0.4739,0.3979,0.4715,0.3787,0.4877,0.479,0.4104,0.6036,0.4197,0.4735,0.4318,0.4211,0.4182,0.469,0.4082,0.498,0.4371,0.442,0.4438,0.5513,0.4012,0.432,0.3852,0.412,0.4458,0.3897,0.5703,0.4454,0.4634,0.4107,0.4278,0.4783,0.4652,0.4558,0.4624,0.4824,0.3911,0.5524,0.4699,0.4167,0.451,0.4262,0.4185,0.4922,0.4572,0.4072,0.4696,0.5052,0.4921,0.4554,0.4441,0.4954,0.4389,0.5486,0.3882,0.4192,0.4657,0.5745,0.4795,0.4329,0.4247,0.4132,0.4056,0.444,0.4088,0.4428,0.4227,0.5132,0.4708,0.4497,0.437,0.3915,0.4985,0.4532,0.4478,0.4181,0.4463,0.4547,0.6424,0.4059,0.4851,0.4844,0.4706,0.4435,0.4121,0.4039,0.4444,0.4976,0.5589,0.4617,0.4624,0.5467,0.4804,0.3917,0.4062,0.419,0.528,0.3847,0.4755,0.4628,0.4452,0.4543,0.4159,0.501,0.5312,0.4183,0.5367,0.5516,0.4187,0.5185,0.4101,0.4491,0.5118,0.4127,0.3913,0.4548,0.4734,0.5029,0.4618,0.4469,0.4498,0.5126,0.4514,0.4682,0.4366,0.4392,0.4635,0.392,0.3957,0.4483,0.3978,0.4835,0.4351,0.4251,0.4257,0.4871,0.4138,0.4341,0.4443,0.4334,0.4657,0.4681,0.4231,0.482,0.4781,0.4995,0.4013,0.4747,0.4052,0.4549,0.4624,0.4361,0.4123,0.4579,0.4312,0.3756,0.444,0.4145,0.4017,0.4335,0.471,0.4167,0.4216,0.4983,0.418,0.4132,0.4516,0.4978,0.4548,0.5986,0.4176,0.396,0.4082,0.4436,0.5018,0.4991,0.4421,0.4404,0.4078,0.4443,0.4192,0.4846,0.4352,0.5069,0.4165,0.4863,0.4554,0.4165,0.4609,0.453,0.4608,0.4549,0.4134,0.4027,0.4253,0.3907,0.4579,0.4788,0.4406,0.4519,0.4321,0.4094,0.4367,0.3907,0.4377,0.492,0.441,0.4865,0.4263,0.4742,0.4973,0.4592,0.5179,0.5224,0.3963,0.4618,0.5433,0.5008,0.4534,0.4772,0.4991,0.4225,0.4141,0.4563,0.4426,0.4834,0.4633,0.3985,0.535,0.4352,0.4403,0.3961,0.4281,0.473,0.4798,0.4201,0.501,0.533,0.4103,0.4102,0.4409,0.3801,0.4562,0.3842,0.4358,0.4082,0.5735,0.4422,0.394,0.4327,0.4218,0.5592,0.4201,0.4489,0.4538,0.4144,0.4539,0.4408,0.5203,0.4316,0.4199,0.4796,0.3903,0.4439,0.4464,0.3948,0.3977,0.4466,0.4261,0.442,0.4253,0.4489,0.4589,0.456,0.4045,0.4562,0.4048,0.4711,0.4785,0.4625,0.5621,0.5123,0.4262,0.4464,0.4037,0.409,0.418,0.3983,0.4513,0.4147,0.4052,0.4325,0.5108,0.416,0.4313,0.4405,0.4061,0.3988,0.4052,0.4711,0.4134,0.4068,0.5258,0.4553,0.4115,0.4869,0.499,0.4631,0.3955,0.456,0.4675,0.4496,0.4335,0.4429,0.4243,0.4331,0.4425,0.418,0.4122,0.4773,0.4222,0.4052,0.4296,0.5409,0.4236,0.4128,0.5087,0.4445,0.4074,0.3974,0.4563,0.5384,0.4479,0.4483,0.4362,0.4925,0.5742,0.4292,0.4039,0.4202,0.3916,0.4816,0.5239,0.3925,0.4419,0.4285,0.4195,0.4376,0.4369,0.4912,0.4275,0.4135,0.4689,0.531,0.4416,0.456,0.5733,0.4548,0.4871,0.4145,0.5635,0.4615,0.5973,0.4326,0.4412,0.3853,0.482,0.4613,0.3941,0.4539,0.4934,0.4859,0.4491,0.399,0.4608,0.4604,0.4035,0.5071,0.4233,0.4088,0.4718,0.4771,0.5197,0.4663,0.4319,0.5298,0.4285,0.5721,0.457,0.42,0.4301,0.4291,0.4414,0.4772,0.5431,0.4052,0.4979,0.4493,0.3943,0.4315,0.464,0.4021,0.4754,0.5095,0.3907,0.4224,0.451,0.5023,0.4288,0.4744,0.4316,0.4938,0.4936,0.5453,0.5064,0.4766,0.4753,0.5342,0.4609,0.4058,0.4698,0.4483,0.4011,0.4706,0.466,0.414,0.435,0.4129,0.4797,0.4116,0.4084,0.394,0.4311,0.4488,0.4029,0.4736,0.4409,0.5293,0.4842,0.4193,0.4697,0.3999,0.4335,0.517,0.408,0.4334,0.3945,0.3956],"constant":[0.7575,0.6378,0.7273,0.7344,0.7513,0.6972,0.7488,0.7593,0.7288,0.6067,0.7575,0.7397,0.7317,0.7176,0.7273,0.7487,0.7593,0.766,0.7306,0.7529,0.7118,0.7524,0.7174,0.7502,0.7468,0.7668,0.7383,0.7598,0.7498,0.7598,0.7539,0.7289,0.7475,0.7499,0.7398,0.7513,0.7473,0.7443,0.7516,0.7575,0.7477,0.7591,0.7568,0.7593,0.7552,0.7009,0.7266,0.7624,0.7573,0.7505,0.7275,0.7516,0.7302,0.7498,0.7443,0.749,0.7459,0.7668,0.7521,0.7562,0.7327,0.7407,0.7575,0.7491,0.6895,0.7624,0.7473,0.7501,0.7668,0.7476,0.7567,0.7351,0.7575,0.7668,0.7476,0.7668,0.7308,0.742,0.7417,0.7503,0.7624,0.7441,0.7573,0.6113,0.7479,0.7299,0.7043,0.7087,0.7549,0.7521,0.7491,0.7529,0.743,0.7414,0.6134,0.7575,0.7573,0.7429,0.7422,0.7432,0.7603,0.7334,0.7603,0.7536,0.6715,0.7549,0.6956,0.7339,0.7358,0.7547,0.7573,0.757,0.7407,0.7578,0.7529,0.7401,0.7317,0.7404,0.7547,0.5851,0.7573,0.7498,0.7479,0.7417,0.7066,0.6202,0.7593,0.7419,0.7668,0.753,0.733,0.7488,0.7314,0.7168,0.7403,0.6295,0.6397,0.7423,0.7297,0.6805,0.7526,0.6997,0.7451,0.7415,0.7433,0.7428,0.6744,0.7568,0.7209,0.7076,0.7637,0.7453,0.7423,0.7552,0.7573,0.757,0.7227,0.7309,0.6922,0.7505,0.7291,0.7422,0.7448,0.7552,0.7488,0.7455,0.7419,0.7406,0.7316,0.6444,0.7375,0.7145,0.7243,0.7412,0.7626,0.6793,0.7409,0.7238,0.7562,0.6858,0.7488,0.7059,0.751,0.7234,0.7394,0.6998,0.7201,0.7292,0.7668,0.7573,0.7443,0.7272,0.7406,0.7595,0.7279,0.6777,0.7593,0.7016,0.7529,0.7256,0.747,0.7593,0.7335,0.7417,0.7271,0.7526,0.7528,0.7395,0.7349,0.7435,0.7331,0.7624,0.7432,0.751,0.7234,0.7575,0.7546,0.7418,0.7473,0.7593,0.7557,0.7668,0.7668,0.6093,0.7606,0.7464,0.7465,0.749,0.7551,0.7575,0.6912,0.7377,0.6293,0.7573,0.728,0.7624,0.7593,0.7575,0.749,0.7506,0.7426,0.7668,0.7137,0.7597,0.7322,0.726,0.7491,0.7445,0.7374,0.7473,0.7668,0.7499,0.6524,0.727,0.7534,0.7529,0.7453,0.7256,0.7624,0.7341,0.7424,0.7365,0.7323,0.7516,0.7539,0.7383,0.7317,0.7002,0.7239,0.7575,0.7418,0.7409,0.6174,0.7549,0.7668,0.7417,0.7232,0.7547,0.7311,0.7555,0.7025,0.7524,0.7326,0.7668,0.739,0.759,0.7593,0.7017,0.7453,0.722,0.7498,0.7446,0.7063,0.7409,0.7473,0.7356,0.7591,0.7486,0.7519,0.7496,0.7435,0.6877,0.7534,0.7529,0.7132,0.7443,0.612,0.6129,0.7439,0.7347,0.7416,0.7639,0.7529,0.7417,0.74,0.7647,0.7668,0.7481,0.7252,0.7446,0.7099,0.6898,0.741,0.7496,0.7126,0.7023,0.7409,0.7465,0.7575,0.7514,0.698,0.7206,0.7119,0.7423,0.7434,0.6864,0.7344,0.7593,0.7175,0.7198,0.7084,0.6588,0.7546,0.7624,0.7516,0.7593,0.724,0.7268,0.7326,0.5389,0.7406,0.6707,0.7501,0.7463,0.7573,0.7414,0.6141,0.7539,0.7432,0.7668,0.7668,0.7491,0.6974,0.7316,0.7575,0.6293,0.7547,0.704,0.7464,0.7624,0.7495,0.7152,0.7447,0.7516,0.7354,0.742,0.7534,0.7519,0.7593,0.7259,0.7668,0.7624,0.7624,0.7573,0.7446,0.7562,0.7549,0.7516,0.7351,0.7405,0.7318,0.7194,0.7418,0.7419,0.7333,0.7544,0.7359,0.7503,0.7377,0.7668,0.7488,0.7514,0.7041,0.7496,0.7077,0.7319,0.734,0.7532,0.7124,0.7603,0.7668,0.7323,0.7575,0.702,0.7307,0.734,0.7445,0.7261,0.7549,0.7495,0.7495,0.7575,0.7554,0.7272,0.7367,0.7496,0.7337,0.7573,0.7481,0.7503,0.7446,0.7358,0.7519,0.7624,0.7547,0.7508,0.7327,0.6784,0.7409,0.7467,0.7348,0.7529,0.7575,0.7539,0.7421,0.757,0.7414,0.7665,0.7528,0.7034,0.7301,0.7347,0.7451,0.757,0.7573,0.7169,0.7246,0.7448,0.7383,0.7552,0.7359,0.7388,0.7516,0.7001,0.7373,0.7516,0.7027,0.6355,0.6873,0.7575,0.7263,0.7501,0.7341,0.7575,0.7235,0.7621,0.7573,0.7458,0.6714,0.7573,0.6833,0.7539,0.7489,0.757,0.7516,0.7465,0.7521,0.7539,0.7608,0.7534,0.7511,0.7434,0.743,0.7417,0.7496,0.7522,0.7481,0.7137,0.5827,0.7458,0.7568,0.7555,0.7598,0.766,0.7278,0.7497,0.7009,0.7549,0.7552,0.7593,0.7568,0.737,0.6323,0.6154,0.7417,0.7573,0.7474,0.7402,0.7534,0.7158,0.6459,0.7568,0.744,0.7399,0.7383,0.7493,0.7552,0.7575,0.7181,0.7458,0.7303,0.7488,0.6824,0.7555,0.7522,0.7529,0.7443,0.7539,0.7572,0.7529,0.7577,0.7307,0.7504,0.7567,0.7271,0.7521,0.7343,0.742,0.7337,0.7438,0.7526,0.5994,0.7167,0.7471,0.7575,0.7529,0.6484,0.7624,0.7601,0.7547,0.7014,0.7483,0.7616,0.7593,0.7647,0.7429,0.7562,0.7429,0.7372,0.7514,0.757,0.7419,0.7284,0.7603,0.7624,0.7575,0.7573,0.6546,0.7534,0.7089,0.7575,0.7668,0.5994,0.7624,0.7552,0.7624,0.7562,0.7356,0.7297,0.7668,0.7475,0.7412,0.7573,0.6954,0.7549,0.753,0.7352,0.7412,0.7308,0.7516],"tone":[0.6791,0.702,0.7031,0.7042,0.7019,0.7174,0.6982,0.7218,0.7093,0.6415,0.4908,0.665,0.7015,0.7282,0.7046,0.7109,0.7047,0.6721,0.7103,0.7125,0.7115,0.7176,0.6741,0.703,0.7103,0.7007,0.696,0.7113,0.6532,0.7118,0.7115,0.7117,0.6882,0.7088,0.6755,0.7006,0.6988,0.4437,0.7011,0.705,0.7016,0.7124,0.7059,0.699,0.7076,0.7025,0.7085,0.7019,0.7187,0.4332,0.4541,0.7247,0.7117,0.6976,0.7033,0.6944,0.6807,0.7042,0.7049,0.7259,0.7059,0.6982,0.7076,0.5797,0.7087,0.6804,0.7101,0.704,0.7174,0.6824,0.7056,0.7079,0.7093,0.7124,0.6881,0.6945,0.7042,0.7102,0.6984,0.7004,0.701,0.7062,0.5662,0.704,0.7085,0.6869,0.6993,0.6792,0.7009,0.7003,0.6995,0.7068,0.7118,0.7021,0.5429,0.69,0.6816,0.7003,0.6942,0.7001,0.7308,0.7118,0.6982,0.7023,0.705,0.7037,0.7069,0.7307,0.7015,0.7141,0.7026,0.6978,0.6455,0.6744,0.6733,0.6981,0.5057,0.7116,0.6975,0.7031,0.6987,0.7005,0.7029,0.7153,0.6996,0.7006,0.6982,0.7122,0.6727,0.7077,0.6816,0.7,0.4286,0.713,0.7025,0.7015,0.7029,0.7121,0.6567,0.7033,0.7116,0.7006,0.7151,0.697,0.6715,0.7011,0.701,0.7024,0.6956,0.6959,0.7287,0.6675,0.5091,0.7,0.701,0.7074,0.7044,0.6745,0.7085,0.7042,0.7024,0.4756,0.606,0.7139,0.6649,0.513,0.717,0.6988,0.7036,0.7085,0.6959,0.7124,0.7055,0.5787,0.7095,0.7019,0.7259,0.7037,0.7031,0.4483,0.7084,0.6872,0.7003,0.7054,0.7263,0.6641,0.7003,0.7117,0.7004,0.7016,0.699,0.7052,0.6816,0.6291,0.7002,0.7141,0.7123,0.7053,0.6907,0.7005,0.6764,0.6712,0.6515,0.6951,0.7161,0.698,0.6996,0.7034,0.6987,0.7053,0.7135,0.6823,0.7074,0.7003,0.7011,0.7159,0.695,0.7136,0.6987,0.7013,0.7135,0.719,0.6249,0.7009,0.7014,0.7117,0.7103,0.7006,0.7029,0.7026,0.717,0.6993,0.6899,0.6831,0.6999,0.7073,0.6809,0.7118,0.6988,0.7023,0.7035,0.701,0.6996,0.7065,0.7071,0.7002,0.6621,0.6728,0.6976,0.6607,0.7019,0.7043,0.7133,0.7009,0.7011,0.706,0.7066,0.7097,0.6772,0.7031,0.7045,0.7048,0.4622,0.7052,0.7,0.7095,0.6976,0.6923,0.7124,0.6984,0.7083,0.6988,0.7015,0.6146,0.7007,0.7031,0.7003,0.7181,0.7039,0.7039,0.718,0.7103,0.6936,0.7084,0.7064,0.7097,0.7035,0.6807,0.7029,0.6806,0.6482,0.7093,0.7037,0.72,0.7202,0.7083,0.7036,0.6735,0.7195,0.6884,0.7009,0.7119,0.708,0.4358,0.7084,0.66,0.5821,0.7044,0.7025,0.7118,0.7061,0.703,0.6674,0.71,0.7235,0.7288,0.7018,0.7087,0.7163,0.7053,0.7213,0.7097,0.6567,0.6983,0.6996,0.7081,0.7131,0.6724,0.7276,0.7226,0.7013,0.7167,0.7114,0.708,0.7056,0.7113,0.6998,0.7063,0.6952,0.7168,0.714,0.6992,0.3875,0.704,0.702,0.7313,0.7045,0.705,0.704,0.7086,0.6421,0.7147,0.6979,0.6978,0.7095,0.702,0.702,0.7022,0.7102,0.6998,0.706,0.6982,0.7029,0.7096,0.7076,0.7009,0.699,0.7003,0.6987,0.6983,0.7151,0.6964,0.6975,0.7302,0.6464,0.7112,0.6749,0.7024,0.7165,0.7162,0.6966,0.7042,0.6777,0.7049,0.7113,0.7076,0.7094,0.7199,0.7015,0.7,0.718,0.7075,0.6718,0.6282,0.7249,0.7007,0.7047,0.7197,0.711,0.7205,0.71,0.6996,0.7006,0.701,0.6924,0.7124,0.7034,0.7013,0.7006,0.7043,0.4715,0.6053,0.7008,0.6998,0.7093,0.7179,0.7027,0.703,0.714,0.7039,0.6987,0.6985,0.6976,0.6791,0.7199,0.6805,0.718,0.6976,0.6726,0.6791,0.7067,0.7016,0.6592,0.7131,0.708,0.7106,0.7066,0.707,0.6427,0.7163,0.6745,0.6931,0.7165,0.7045,0.5429,0.4926,0.5332,0.7123,0.7029,0.715,0.6977,0.6869,0.6964,0.6137,0.7081,0.7078,0.7107,0.7141,0.7184,0.7006,0.7071,0.7064,0.7036,0.6859,0.7053,0.7033,0.7043,0.6196,0.7002,0.7132,0.7047,0.7108,0.7085,0.6602,0.703,0.7007,0.705,0.6922,0.6773,0.7029,0.7031,0.7064,0.7085,0.6943,0.7111,0.7232,0.7034,0.7228,0.6965,0.7009,0.6832,0.7036,0.7056,0.7127,0.7167,0.7237,0.698,0.6994,0.7003,0.6979,0.6032,0.7043,0.7057,0.699,0.7,0.4824,0.7089,0.7173,0.6984,0.7189,0.714,0.7059,0.7162,0.6638,0.7029,0.6988,0.7143,0.7181,0.7098,0.7092,0.7003,0.7174,0.6995,0.7024,0.7109,0.7074,0.7039,0.7009,0.7078,0.7254,0.7151,0.6975,0.7005,0.6995,0.6779,0.7059,0.7076,0.7084,0.702,0.7181,0.7086,0.6715,0.7214,0.7033,0.7103,0.7048,0.6973,0.7012,0.7014,0.7186,0.7261,0.7024,0.7078,0.7142,0.7075,0.726,0.7029,0.7072,0.6023,0.6978,0.729,0.6996,0.6784,0.6894,0.4365,0.7004,0.7089,0.7193,0.718,0.6982,0.7025,0.704,0.7041,0.6989,0.6984,0.7051,0.7004,0.6958,0.6902,0.7071,0.7117,0.6994,0.7007,0.7167,0.701,0.6988,0.6971,0.7034,0.6991,0.6885,0.702,0.7081,0.7218,0.6971,0.6632,0.707,0.7144,0.7106,0.7007,0.7127],"sweep":[0.5753,0.7486,0.7303,0.75,0.7281,0.6513,0.7324,0.7606,0.7479,0.7326,0.7263,0.7406,0.7032,0.7122,0.7345,0.7383,0.7376,0.7302,0.7351,0.7262,0.7348,0.7317,0.7379,0.6597,0.7394,0.6682,0.7227,0.7448,0.6245,0.7593,0.7483,0.7573,0.632,0.7481,0.743,0.542,0.7606,0.6799,0.7402,0.7269,0.5759,0.7217,0.7541,0.7309,0.7562,0.7325,0.7382,0.7668,0.7422,0.7312,0.7573,0.7382,0.6337,0.6946,0.7451,0.727,0.7333,0.724,0.7281,0.7519,0.7413,0.7289,0.7331,0.7508,0.7257,0.7297,0.7399,0.7331,0.7318,0.7312,0.7341,0.623,0.7549,0.7399,0.7545,0.7351,0.7184,0.7562,0.7519,0.7335,0.707,0.4634,0.7463,0.7299,0.7505,0.7445,0.7254,0.7455,0.717,0.7331,0.7489,0.7386,0.7521,0.738,0.7166,0.7138,0.7287,0.7343,0.7312,0.7265,0.7573,0.7532,0.7498,0.7127,0.7371,0.7097,0.7354,0.7549,0.7647,0.7521,0.7526,0.4718,0.3888,0.7498,0.7465,0.3925,0.5501,0.724,0.4544,0.7647,0.7349,0.7356,0.7285,0.741,0.7505,0.7266,0.7335,0.7503,0.7619,0.686,0.7234,0.7287,0.7291,0.7305,0.741,0.6229,0.737,0.7385,0.7511,0.7354,0.4297,0.4828,0.6436,0.7385,0.7294,0.7246,0.7333,0.7302,0.749,0.7521,0.7519,0.6557,0.7529,0.7303,0.6653,0.7432,0.7484,0.7348,0.7442,0.7251,0.7496,0.74,0.7529,0.6885,0.7573,0.7549,0.73,0.7347,0.7294,0.745,0.7284,0.7393,0.6931,0.7217,0.7057,0.7342,0.7435,0.7583,0.7271,0.7265,0.7502,0.7286,0.7518,0.744,0.7424,0.4756,0.7344,0.7318,0.7468,0.7303,0.7367,0.6634,0.7387,0.7375,0.744,0.7402,0.7304,0.7383,0.7549,0.749,0.7381,0.7573,0.4976,0.7526,0.7326,0.7389,0.6823,0.7443,0.7351,0.7305,0.7524,0.6033,0.7321,0.7284,0.7258,0.7608,0.6958,0.7192,0.7211,0.7371,0.7371,0.7212,0.7093,0.6054,0.74,0.7506,0.5182,0.7481,0.7384,0.7468,0.7326,0.7336,0.6298,0.7429,0.7317,0.7402,0.755,0.7271,0.7412,0.7347,0.7318,0.7422,0.7541,0.7257,0.7307,0.7245,0.7539,0.6724,0.6483,0.7573,0.7519,0.7161,0.7552,0.7365,0.5282,0.7347,0.6335,0.7242,0.7315,0.6658,0.7257,0.7252,0.7422,0.7268,0.7438,0.7324,0.7349,0.7032,0.7314,0.7246,0.748,0.724,0.7327,0.7355,0.7534,0.7258,0.7443,0.7247,0.7384,0.7508,0.7435,0.7397,0.7319,0.7406,0.7399,0.7307,0.5197,0.7379,0.7498,0.7526,0.7266,0.7438,0.7356,0.7544,0.734,0.7471,0.7647,0.7428,0.7322,0.665,0.7451,0.7504,0.7322,0.7374,0.7226,0.7549,0.7417,0.4091,0.7426,0.7339,0.7526,0.7367,0.7488,0.7483,0.7313,0.6619,0.7349,0.7441,0.57,0.7552,0.7573,0.6892,0.7331,0.743,0.7488,0.7348,0.74,0.7453,0.7433,0.7293,0.7573,0.7472,0.7289,0.7259,0.729,0.5233,0.7573,0.6888,0.4213,0.481,0.424,0.7443,0.747,0.7363,0.7284,0.7402,0.6818,0.7284,0.7377,0.7434,0.7582,0.7395,0.7342,0.6931,0.7311,0.7297,0.7657,0.7593,0.7294,0.7639,0.6728,0.7244,0.7237,0.7663,0.7227,0.7443,0.5842,0.7448,0.7409,0.7402,0.7275,0.4942,0.743,0.7291,0.437,0.7239,0.7328,0.7363,0.7403,0.7256,0.7542,0.7206,0.7285,0.766,0.7138,0.7413,0.7333,0.7379,0.7316,0.736,0.7254,0.7534,0.7028,0.7385,0.7373,0.5803,0.7283,0.7498,0.7243,0.7309,0.7465,0.6998,0.7203,0.5415,0.7426,0.744,0.7222,0.4263,0.7095,0.7307,0.7498,0.746,0.7537,0.7352,0.6997,0.7331,0.7333,0.7475,0.7337,0.5792,0.7249,0.7288,0.7432,0.5684,0.7259,0.7296,0.736,0.7425,0.7395,0.7573,0.7331,0.7219,0.7247,0.7423,0.7338,0.6428,0.7438,0.7372,0.7595,0.7425,0.7331,0.7231,0.7248,0.5843,0.7499,0.7338,0.7517,0.7336,0.4677,0.7343,0.7443,0.7534,0.7505,0.7496,0.7549,0.7379,0.6676,0.7294,0.7341,0.749,0.7255,0.7508,0.7527,0.4762,0.743,0.7418,0.7496,0.7306,0.766,0.6825,0.7527,0.7139,0.7369,0.7344,0.7312,0.7338,0.6695,0.7498,0.7281,0.724,0.7417,0.7403,0.7496,0.7539,0.7529,0.7271,0.7398,0.7498,0.7278,0.7639,0.5585,0.7308,0.7268,0.7372,0.7392,0.4699,0.7524,0.7389,0.7549,0.7451,0.6846,0.7359,0.7384,0.7451,0.7496,0.7647,0.6207,0.7407,0.7359,0.7277,0.7495,0.7529,0.7373,0.7531,0.7272,0.7501,0.7337,0.7306,0.7383,0.7299,0.7176,0.7541,0.7527,0.741,0.7366,0.7304,0.7228,0.7519,0.7521,0.7341,0.7252,0.7021,0.7217,0.749,0.7509,0.7524,0.741,0.7308,0.7407,0.7481,0.7192,0.7505,0.6362,0.676,0.7544,0.7387,0.7668,0.4437,0.7593,0.753,0.7399,0.729,0.7488,0.7317,0.6854,0.7352,0.7415,0.7451,0.6983,0.7334,0.6863,0.7519,0.7369,0.7059,0.7514,0.7326,0.7282,0.7257,0.7088,0.726,0.4179,0.7344,0.7495,0.7456,0.7321,0.7552,0.7374,0.7388,0.7526,0.7314,0.6783,0.7545,0.7272,0.7311,0.7297,0.7469,0.7273,0.4231,0.7267,0.7401,0.7317,0.7549,0.708,0.6538,0.7384,0.7259,0.7289,0.7228,0.7344,0.7442],"pulse":[0.7056,0.7111,0.7344,0.7119,0.7283,0.7007,0.7336,0.7038,0.7142,0.7593,0.7568,0.7526,0.7149,0.7575,0.7575,0.7106,0.7074,0.7352,0.7624,0.7524,0.6968,0.5212,0.7351,0.7505,0.6956,0.6977,0.6871,0.678,0.7668,0.7252,0.7488,0.7514,0.7231,0.7624,0.72,0.7379,0.7277,0.736,0.7456,0.7407,0.7216,0.6987,0.7108,0.7242,0.7573,0.7316,0.7496,0.7356,0.7668,0.703,0.7593,0.7286,0.7024,0.7375,0.742,0.7593,0.7505,0.7404,0.7624,0.7086,0.7521,0.7624,0.7529,0.7182,0.7443,0.7624,0.6934,0.7624,0.7624,0.7415,0.7575,0.7552,0.701,0.7557,0.73,0.5896,0.7445,0.7415,0.7372,0.7272,0.7593,0.766,0.7268,0.6921,0.7481,0.7341,0.5931,0.7406,0.7668,0.7301,0.7397,0.7598,0.7624,0.7467,0.7389,0.7516,0.7455,0.7544,0.7385,0.7542,0.759,0.7499,0.6858,0.6914,0.7562,0.7424,0.7321,0.7539,0.7231,0.6915,0.7245,0.7517,0.7452,0.7357,0.7351,0.7549,0.7624,0.6558,0.7593,0.7539,0.7668,0.7274,0.698,0.7257,0.7668,0.7606,0.6978,0.7429,0.7234,0.7112,0.71,0.7547,0.7043,0.7593,0.7668,0.7314,0.7091,0.7279,0.6822,0.7529,0.7624,0.7414,0.7534,0.7329,0.6823,0.6947,0.7404,0.7104,0.5883,0.7524,0.7624,0.7394,0.7451,0.7412,0.7486,0.7575,0.7418,0.7552,0.6388,0.7276,0.7496,0.6845,0.7084,0.7117,0.7446,0.7067,0.7035,0.7417,0.7575,0.7496,0.7078,0.7532,0.7524,0.7095,0.7452,0.7539,0.7304,0.7575,0.7486,0.7195,0.7422,0.7541,0.7193,0.7549,0.7479,0.7271,0.6978,0.7458,0.6943,0.7529,0.7232,0.7603,0.745,0.7389,0.7395,0.7103,0.7399,0.7319,0.735,0.7228,0.7573,0.7498,0.7132,0.7455,0.7425,0.7506,0.7549,0.7411,0.7624,0.729,0.7366,0.7624,0.7493,0.7419,0.7102,0.7387,0.5688,0.7668,0.7333,0.7668,0.7412,0.7361,0.7624,0.7443,0.7639,0.7513,0.7357,0.7608,0.6944,0.7392,0.7516,0.7603,0.7326,0.7478,0.5808,0.7481,0.7606,0.7575,0.7411,0.766,0.7354,0.7567,0.743,0.7498,0.7433,0.6764,0.7322,0.7575,0.7382,0.6847,0.7168,0.7267,0.7463,0.7163,0.706,0.7384,0.7402,0.7668,0.7172,0.7495,0.7184,0.7183,0.6908,0.7508,0.7539,0.7066,0.7465,0.7382,0.7051,0.727,0.7221,0.6998,0.7624,0.7432,0.5703,0.7215,0.7369,0.7546,0.7555,0.7567,0.7513,0.7104,0.7631,0.691,0.7051,0.724,0.728,0.7532,0.7397,0.7473,0.6886,0.7226,0.7016,0.7496,0.7603,0.7189,0.7108,0.7322,0.7381,0.7511,0.7549,0.6897,0.7668,0.7409,0.7318,0.733,0.7242,0.7668,0.6728,0.7419,0.6988,0.6816,0.7668,0.7503,0.7668,0.7336,0.7346,0.7504,0.7508,0.7466,0.6746,0.7624,0.7668,0.7414,0.7489,0.7608,0.7575,0.7575,0.7121,0.7501,0.6987,0.7244,0.6117,0.7446,0.7668,0.7373,0.7244,0.7367,0.7054,0.7187,0.7322,0.7511,0.7626,0.7668,0.7262,0.7514,0.7575,0.7438,0.7498,0.7481,0.6916,0.7456,0.7058,0.7668,0.7506,0.7668,0.7218,0.7033,0.7495,0.7511,0.6781,0.7572,0.7123,0.7311,0.7668,0.7624,0.5659,0.7491,0.7488,0.7126,0.6721,0.7455,0.7624,0.7624,0.7165,0.7272,0.732,0.7481,0.7624,0.7407,0.7419,0.7432,0.746,0.7521,0.7364,0.7473,0.7575,0.7434,0.7603,0.7415,0.7399,0.7387,0.7335,0.748,0.6192,0.7562,0.7575,0.7488,0.7508,0.7154,0.7245,0.6936,0.5389,0.7668,0.7562,0.7516,0.7398,0.7521,0.7498,0.7508,0.7203,0.7037,0.6692,0.7593,0.7453,0.7383,0.7476,0.738,0.7499,0.7072,0.7499,0.7593,0.7274,0.6459,0.7624,0.7516,0.7429,0.7624,0.7668,0.7498,0.7453,0.7575,0.7575,0.7243,0.702,0.741,0.7624,0.685,0.7325,0.7516,0.7668,0.7539,0.7596,0.6941,0.7501,0.7422,0.689,0.7183,0.7626,0.6798,0.7358,0.732,0.7371,0.7523,0.5879,0.6211,0.6052,0.7491,0.759,0.5833,0.7593,0.7624,0.7473,0.7208,0.7435,0.6642,0.7498,0.7593,0.7624,0.7455,0.7668,0.7575,0.7311,0.7552,0.717,0.7458,0.7534,0.6942,0.7501,0.7465,0.7348,0.7191,0.7549,0.7239,0.7593,0.7361,0.6771,0.7541,0.7562,0.7493,0.7529,0.7462,0.7224,0.734,0.7387,0.7519,0.7534,0.7419,0.7575,0.7425,0.7616,0.7521,0.7502,0.7668,0.7473,0.7567,0.7519,0.718,0.7353,0.7456,0.7539,0.7437,0.684,0.733,0.7436,0.715,0.7235,0.7159,0.7479,0.7624,0.7201,0.7514,0.7448,0.734,0.726,0.7179,0.7242,0.7377,0.7143,0.7404,0.6864,0.7521,0.7575,0.7131,0.7095,0.7386,0.7618,0.7432,0.7268,0.7593,0.6783,0.749,0.7401,0.7463,0.6334,0.7552,0.7593,0.7395,0.7668,0.749,0.7555,0.7284,0.7464,0.6867,0.7526,0.7296,0.7539,0.6237,0.7202,0.7647,0.7463,0.7593,0.7624,0.6491,0.7417,0.7501,0.727,0.7519,0.7498,0.7455,0.759,0.7391,0.6829,0.733,0.5528,0.7534,0.7176,0.6999,0.7491,0.7575,0.7406,0.7616,0.7509,0.7624,0.5355,0.7496,0.7271,0.7374,0.7419,0.7279,0.5629,0.7505,0.7624,0.7266,0.7398,0.7177,0.6655,0.7404,0.7245,0.7349]},"gecikme_ms":{"oznitelik":0.15,"isolation_forest":1.5,"pencere_suresi":32.0}};
+/* Geliştirme planı raporu etkileşimleri. SIM (sim_core.js) ve OLC (ön ölçüm) sayfada tanımlıdır. */
+(function () {
+  'use strict';
+  var SIM = window.SIM;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function fmt(x, d) { return (+x).toFixed(d == null ? 1 : d).replace('.', ','); }
+  function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+  var RENDER = [];
+  function kur(cv) {
+    var w = cv.clientWidth; if (!w) return null;
+    var h = parseFloat(cv.style.height) || cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    return { c: c, w: w, h: h };
+  }
+  function yazi(c, t, x, y, boy, renk, hiza) { c.font = (boy || 11) + 'px system-ui,Segoe UI,Arial'; c.fillStyle = renk || '#5b6b7c'; c.textAlign = hiza || 'left'; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+  var ipucuEl = $('#ipucu');
+  function ipucu(h, e) {
+    if (h == null) { ipucuEl.style.display = 'none'; return; }
+    ipucuEl.innerHTML = h; ipucuEl.style.display = 'block';
+    var x = e.clientX + 14, y = e.clientY + 14, r = ipucuEl.getBoundingClientRect();
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    ipucuEl.style.left = x + 'px'; ipucuEl.style.top = y + 'px';
+  }
+  function sekmeler(kap, liste, secili, cb) {
+    kap.innerHTML = '';
+    liste.forEach(function (s) {
+      var b = el('button', 'sekme' + (s.id === secili ? ' secili' : ''), (s.renk ? '<span class="nokta" style="background:' + s.renk + '"></span>' : '') + s.ad);
+      b.type = 'button';
+      b.onclick = function () { $$('.sekme', kap).forEach(function (x) { x.classList.remove('secili'); }); b.classList.add('secili'); cb(s.id); };
+      kap.appendChild(b);
+    });
+  }
+  var D_AD = { ayni: 'Aynı kalacak', gel: 'Geliştirilecek', yeni: 'Yeni' };
+  function rozet(d) { return '<span class="etiket d-' + d + '">' + D_AD[d] + '</span>'; }
+
+  /* ===================================================== 1. SİSTEM HARİTASI */
+  var SUTUN = ['1 · Veri üretimi', '2 · Temsil', '3 · Karar', '4 · Değerlendirme'];
+  function K(col, id, ad, d, kisa, bugun, yarin, neden, nasil, dosya, faz) { return { col: col, id: id, ad: ad, d: d, kisa: kisa, bugun: bugun, yarin: yarin, neden: neden, nasil: nasil, dosya: dosya, faz: faz }; }
+  var P = [
+    K(0, 'sinyal', 'Sinyal: ISAC-OFDM', 'gel', '1 kHz ton → 6G ISAC-OFDM', '32 kHz örneklemede 1 kHz\'lik tek kosinüs.', 'Hem veri taşıyan hem yankısı dinlenen OFDM: pilotlar, boş kaynaklar, trafik açık/kapalı (örn. 28 GHz, 120 kHz aralık, ~123 MHz).', 'ISAC 6G\'nin ana senaryolarından; ızgaraya hizalı ve algılama saldırıları ancak böyle anlamlı.', 'Python/NumPy üreteci; GNU Radio ile çapraz kontrol (gr-ieee802-11 Wi-Fi OFDM hazır).', 'src/sinyal/ofdm.py', 'F1'),
+    K(0, 'kanal', 'Kanal', 'gel', '2 tap sabit → değişen çok yol', 'FIR [1, 0.3+0.3j], hiç değişmiyor.', '3GPP TDL tarzı çok yol, Doppler, frekans kayması, IQ dengesizliği; her kayıtta farklı.', 'Sabit kanalda model kanalı ezberleyebilir; yeni ortamda ne olacağı bilinmiyor.', 'NumPy/Sionna; her kayıt için rastgele gerçekleşme ve tohum.', 'src/sinyal/kanal.py', 'F1'),
+    K(0, 'guc', 'Jammer gücü', 'gel', 'jammer_amp → dB (J/S)', 'jammer_amp 0–2 kaydırıcısı, kayıt sırasında elle.', 'Meşru sinyale göre dB olarak kalibre, otomatik ızgara (örn. −15…+20 dB).', 'Elle ayar tekrarlanamaz; güç bilinmeden sonuçlar karşılaştırılamaz. Zorluk yalnız zayıf güçte.', 'Üreteçte güç meşru sinyalin ölçülen gücüne göre ayarlanır; her pencereye etiket olarak yazılır.', 'src/sinyal/uretec.py', 'F1'),
+    K(0, 'saldiri', 'Saldırı türleri', 'gel', '4 tür → ~10 tür, 4 aile', 'constant, tone, sweep, pulse (pulse tam sönmüyor).', 'Haberleşme: çoklu ton, atlama, gerçek darbe, pilot-farkında, senkron-hizalı, reaktif, Markov. Algılama: algılama gürültüsü, sahte hedef, hız aldatma.', 'Yeni 6G tehditleri ve "aile saklama" testi için gerekli.', 'Her saldırı bir fonksiyon + fiziksel imza belgesi + aile etiketi.', 'src/sinyal/saldirilar.py', 'F2'),
+    K(0, 'uretec', 'Açık veri üreteci', 'yeni', 'tekrarlanabilir + yayınlanacak', 'Veri elle kaydediliyor; .dat dosyaları Kaggle\'da.', 'Tek komutla tüm veri; tohum, yapılandırma ve etiketlerle birlikte yayınlanacak.', 'Literatürde açık kod/veri az; tekrarlanabilirlik katkıdır.', 'Yapılandırma dosyaları (YAML) + üreteç betiği.', 'experiments/, src/sinyal/uretec.py', 'F1'),
+    K(0, 'sahne', 'Algılama sahnesi', 'yeni', 'hedef, yankı, yansıtıcı', 'Yok.', 'Hareketli hedefler, sabit yansıtıcılar, öz-girişim; zararsız anomaliler (yeni hedef, engellenme).', 'Algılama gözü olmadan ISAC olmaz; zararsız anomaliler yanlış alarmı dürüstçe ölçtürür.', 'Yankı modeli (gecikme + Doppler) NumPy.', 'src/sinyal/sahne.py', 'P0'),
+    K(1, 'harita', 'Mesafe-hız haritası', 'yeni', 'algılama gözü', 'Yok.', 'Yankıdan OFDM-radar işlemi (D = Y/X, IDFT + DFT) ve haritadan basit öznitelikler: gürültü tabanı, tepe sayısı, iz tutarlılığı.', 'İkinci gözün girdisi.', 'NumPy; birkaç satırlık işlem.', 'src/ozellik/mesafe_hiz.py', 'P0'),
+    K(2, 'fuzyon', 'İki gözün birleşimi', 'yeni', 'VEYA, skor, öznitelik', 'Yok.', 'Tek göz, VEYA kuralı, skor birleştirme, ortak öznitelik: hepsi aynı toplam yanlış alarmda karşılaştırılır.', 'Birleştirme basit VEYA\'dan fazlasını sağlıyor mu? Hakemin ilk sorusu.', 'Eşikler normal veriden; kurtarma ve ikisi de kaçırdı oranları.', 'src/protokol/fuzyon.py', 'P0'),
+    K(0, 'geometri', 'Jammer konumu', 'yeni', 'hangi göze ulaşıyor', 'Konum kavramı yok.', 'Jammer baz istasyonuna, kullanıcıya veya ikisine ulaşır; güçler konumdan tutarlı biçimde hesaplanır.', 'Güçler bağımsız seçilirse sonuç yapay olur.', 'Basit geometri + yol kaybı.', 'src/sinyal/geometri.py', 'P0'),
+    K(2, 'sahtehedef', 'Sahte hedef (açık sınır)', 'yeni', 'iki gözün de kaçırdığı', 'Yok.', 'Yeni savunma iddiası yok: iz tutarlılığı ve ikinci baz istasyonu literatürde var. Sınır olarak ölçülüp raporlanacak; istenirse bilinen savunmalar kıyaslanır.', 'Demoda iki gözün de kaçırdığı tek sınıf; saklamak yerine göstermek gerekir.', 'Önce docs/literatur/09_sahte_hedef_taramasi okunur.', 'experiments/E15', 'F5'),
+    K(1, 'pencere', 'Pencereleme', 'ayni', '1024 örnek', '1024 örneklik örtüşmesiz pencere.', 'Aynı; pencere uzunluğu ayrıca ablasyonda denenecek.', 'Karşılaştırılabilirlik için sabit tutulur.', 'Mevcut mantık.', 'src/ozellik/', 'F0'),
+    K(1, 'oznitelik', 'Öznitelikler', 'gel', 'yalnız I → I + Q', '10 el yapımı öznitelik, yalnızca gerçel kısım.', 'I ve Q birlikte + spektral öznitelikler; ablasyonla hangisinin işe yaradığı gösterilir.', 'Q atılınca bilginin yarısı gidiyor; frekansın yönü kayboluyor.', 'feat() fonksiyonu notebook\'tan modüle taşınır ve genişletilir.', 'src/ozellik/oznitelik.py', 'F0'),
+    K(1, 'derin', 'Derin öğrenme karşılaştırması', 'yeni', 'küçük CNN / otoenkoder', 'Yok.', 'Ham I/Q veya spektrogram üzerinde küçük bir model, karşılaştırma için.', 'Hakem "neden derin öğrenme değil?" diye soracak.', 'Küçük 1D-CNN ve otoenkoder; parametre ve süre raporlanır.', 'src/modeller/derin_baz.py', 'F3'),
+    K(2, 'asama1', 'Aşama 1: saldırı var mı?', 'gel', 'tek model → karşılaştırmalı', 'Isolation Forest (+ denetimli RF).', 'Birçok dedektör aynı koşulda yarışır; en iyisi gerekçeyle seçilir.', 'Ön ölçümde LOF ve Mahalanobis, IF\'ten iyi ya da eşit çıktı.', 'Ortak arayüz: egit(normal) → skor(x).', 'src/modeller/dedektorler.py', 'F3'),
+    K(2, 'asama2', 'Aşama 2: hangi tür?', 'ayni', 'Random Forest', 'Dört saldırı türü için Random Forest.', 'Aynı yaklaşım korunur, yeni türlerle yeniden eğitilir.', 'Basit, hızlı, yorumlanabilir.', 'Mevcut kod modüle taşınır.', 'src/modeller/tur_siniflandirici.py', 'F3'),
+    K(2, 'bilmiyorum', '"Bilmiyorum" seçeneği', 'yeni', 'tanınmayan tür', 'Bilinmeyen saldırı mutlaka bildiği bir sınıfa atanıyor (pulse → %98 constant).', 'Güven düşükse "bilinmeyen saldırı" denir (max-logit / enerji skoru).', 'Operatör için yanlış etiket, "bilmiyorum"dan daha tehlikeli.', 'Sınıflandırıcı skorlarına eşik; eşik yine normal/bilinen veriden.', 'src/protokol/esik.py', 'F3'),
+    K(2, 'esik', 'Alarm eşiği', 'gel', 'sabit → hedef yanlış alarm', 'contamination = 0.05 ile sabit.', 'Yalnızca normal kalibrasyon kümesinden, istenen yanlış alarm oranına göre (%1, %5).', 'Operatör "yüzde kaç yanlış alarm" diye düşünür; ayrıca eşik başka ortamda kayar.', 'Normal verinin yüzdelik değeri; saldırı verisi asla kullanılmaz.', 'src/protokol/esik.py', 'F0'),
+    K(2, 'sirali', 'Zaman içinde karar', 'yeni', 'CUSUM / HMM', 'Her pencere tek başına.', 'Art arda kanıt biriktirilir; reaktif/Markov saldırgana karşı test edilir.', 'Zayıf ve sürekli saldırıyı tek pencere kaçırır.', 'Dedektör skoru üzerinde CUSUM; gecikme ve yanlış alarm birlikte.', 'src/zaman/cusum.py', 'F5'),
+    K(3, 'bolme', 'Veri bölme', 'yeni', 'kayıt/kanal bazlı', 'Rastgele pencere bölmesi, tek kayıt.', 'Eğitim, kalibrasyon ve test farklı kayıt ve kanal koşullarından.', 'Literatürde kayıt dışına çıkınca başarı çok düşebiliyor.', 'Her pencereye kayıt kimliği; bölme kimliğe göre.', 'src/protokol/bolme.py', 'F0'),
+    K(3, 'acikkume', '"Görülmemiş saldırı" testi', 'gel', 'tek tür → tür ve aile', 'Resmî sonuçta yalnız pulse saklanıyor.', 'Her tür sırayla ve her aile bütün olarak saklanır.', 'Aynı aileden bir tür eğitimde kalırsa test kolaylaşır.', 'Aile etiketlerine göre döngü.', 'src/protokol/bolme.py', 'F3'),
+    K(3, 'metrik', 'Başarı ölçütleri', 'yeni', 'AUROC, TPR@FPR', 'Doğruluk, yakalama, yanlış alarm.', 'AUROC, sabit yanlış alarmda yakalama, güce (dB) göre eğriler, güven aralıkları (çok tohum).', 'Tek doğruluk sayısı yanıltıcıdır.', 'Ortak metrik modülü; her deney aynı tabloyu üretir.', 'src/protokol/metrik.py', 'F0'),
+    K(3, 'baz', 'Baz çizgiler', 'yeni', 'enerji, EIF, LOF…', 'Karşılaştırma yok.', 'Enerji eşiği, EIF, LOF, OCSVM, Mahalanobis, otoenkoder, Deep SVDD, max-logit, OpenMax, Hong-tipi DT→IF.', 'Karşılaştırma olmadan "iyi" denemez. Enerji eşiği bugünkü veride çok güçlü.', 'scikit-learn + küçük PyTorch modelleri.', 'src/modeller/', 'F3'),
+    K(3, 'aktarim', 'Eşik aktarım analizi', 'yeni', 'yeni ortamda yanlış alarm', 'Yok.', 'Bir ortamda seçilen eşik, başka ortamda kaç yanlış alarm veriyor? Ölçülür ve düzeltme denenir.', 'Literatürde eşiğin kaydığı gösterildi (Huso 2026: %4 → %38 → %61).', 'Çapraz kayıt döngüsü.', 'experiments/E6', 'F4'),
+    K(3, 'dis', 'Dış doğrulama', 'yeni', 'açık veri / SDR', 'Yalnız kendi simülasyonumuz.', 'Başkasının gerçek verisi ve mümkünse kendi SDR ölçümümüz.', 'Simülasyonla eğitilen modeller gerçekte çökebiliyor.', 'Açık veri okuyucuları; isteğe bağlı ölçüm.', 'dis_veri/', 'F4'),
+    K(3, 'hesap', 'Hız ve boyut', 'yeni', 'ms ve KB', 'Ölçülmemiş (ön ölçümde ~1,5 ms/pencere).', 'Her yöntem için gecikme, bellek, parametre.', '"Hafif, gerçek zamanlı" iddiası ancak ölçümle yapılır.', 'Tek çekirdekte zamanlama.', 'experiments/E10', 'F5')
+  ];
+  var seciliKutu = 'sinyal';
+  function haritaCiz() {
+    var say = { ayni: 0, gel: 0, yeni: 0 }; P.forEach(function (p) { say[p.d]++; });
+    $('#sayilar').innerHTML = ['ayni', 'gel', 'yeni'].map(function (d) { return '<div style="border-top:5px solid var(--' + d + ')"><b style="color:var(--' + d + ')">' + say[d] + '</b><span class="kucuk">' + D_AD[d].toLowerCase() + ' bileşen</span></div>'; }).join('');
+    var a = $('#akis'); a.innerHTML = '';
+    SUTUN.forEach(function (s, i) {
+      var c = el('div', 'sutun', '<h4>' + s + (i < 3 ? ' →' : '') + '</h4>');
+      P.filter(function (p) { return p.col === i; }).forEach(function (p) {
+        var k = el('div', 'kutu ' + p.d + (p.id === seciliKutu ? ' secili' : ''), '<b>' + p.ad + '</b><small>' + p.kisa + '</small>');
+        k.onclick = function () { seciliKutu = p.id; haritaCiz(); };
+        c.appendChild(k);
+      });
+      a.appendChild(c);
+    });
+    var p = P.filter(function (x) { return x.id === seciliKutu; })[0];
+    $('#kutuDetay').innerHTML = '<h3 style="margin:0">' + p.ad + ' ' + rozet(p.d) + '</h3>' +
+      '<div class="ikili"><div class="yan bugun"><h4>Bugün</h4>' + p.bugun + '</div><div class="ok">➜</div><div class="yan yarin"><h4>Yarın</h4>' + p.yarin + '</div></div>' +
+      '<div class="izgara g2 kucuk"><div><b>Neden?</b><br>' + p.neden + '</div><div><b>Nasıl?</b><br>' + p.nasil + '<br><span class="soluk">Dosya: <code>' + p.dosya + '</code> · Faz: <b>' + p.faz + '</b></span></div></div>';
+  }
+  haritaCiz();
+  function tabloCiz(suz) {
+    var t = '<tr><th>Bileşen</th><th>Durum</th><th>Bugün</th><th>Yarın</th><th>Faz</th></tr>';
+    P.filter(function (p) { return suz === 'tum' || p.d === suz; }).forEach(function (p) { t += '<tr><td><b>' + p.ad + '</b></td><td>' + rozet(p.d) + '</td><td class="kucuk">' + p.bugun + '</td><td class="kucuk">' + p.yarin + '</td><td>' + p.faz + '</td></tr>'; });
+    $('#ozetTablo').innerHTML = t;
+  }
+  sekmeler($('#tabloSuz'), [{ id: 'tum', ad: 'Hepsi' }, { id: 'yeni', ad: 'Yalnız yeni' }, { id: 'gel', ad: 'Yalnız geliştirilecek' }, { id: 'ayni', ad: 'Aynı kalacak' }], 'tum', tabloCiz);
+  tabloCiz('tum');
+
+  /* ===================================================== 2. ÖN ÖLÇÜM GRAFİKLERİ */
+  var SINIF = ['constant', 'tone', 'sweep', 'pulse'];
+  var SRENK = { constant: '#C0392B', tone: '#8E44AD', sweep: '#2980B9', pulse: '#E67E22' };
+  var TEMSILLER = Object.keys(OLC.temsil), temsil = TEMSILLER[0], fprSec = '5';
+  function yontemCiz() {
+    var k = kur($('#yontemCv')); if (!k) return; var c = k.c, w = k.w, h = k.h, T = OLC.temsil[temsil], yontem = Object.keys(T);
+    var pl = 44, pr = 8, pt = 18, pb = 30, pw = w - pl - pr, ph = h - pt - pb, taban = 80;
+    var mn = 100; yontem.forEach(function (m) { SINIF.forEach(function (s) { mn = Math.min(mn, T[m][s]['tpr@' + fprSec]); }); }); taban = Math.max(0, Math.floor((mn - 4) / 10) * 10);
+    function Y(v) { return pt + ph * (1 - (v - taban) / (100 - taban)); }
+    c.strokeStyle = '#e6ebf1'; for (var v = taban; v <= 100; v += (100 - taban) / 5) { c.beginPath(); c.moveTo(pl, Y(v)); c.lineTo(pl + pw, Y(v)); c.stroke(); yazi(c, '%' + Math.round(v), pl - 5, Y(v), 10, '#8896a5', 'right'); }
+    var gw = pw / yontem.length, bw = gw * 0.8 / 4;
+    yontem.forEach(function (m, i) {
+      SINIF.forEach(function (s, j) {
+        var val = T[m][s]['tpr@' + fprSec], x = pl + i * gw + gw * 0.1 + j * bw;
+        c.fillStyle = SRENK[s]; c.fillRect(x, Y(val), bw - 2, pt + ph - Y(val));
+        yazi(c, Math.round(val), x + (bw - 2) / 2, Y(val) - 7, 9, '#33475b', 'center');
+      });
+      if (m === 'Enerji eşiği') { c.strokeStyle = '#c0392b'; c.setLineDash([4, 3]); c.strokeRect(pl + i * gw + 3, pt - 4, gw - 6, ph + 4); c.setLineDash([]); }
+      yazi(c, m, pl + i * gw + gw / 2, h - 14, 11, m === 'Enerji eşiği' ? '#c0392b' : '#33475b', 'center');
+    });
+    if (taban > 0) yazi(c, 'Dikkat: eksen %' + taban + '\'den başlıyor', pl, 8, 10, '#a12b20');
+  }
+  sekmeler($('#olcTemsil'), TEMSILLER.map(function (t) { return { id: t, ad: t }; }), temsil, function (t) { temsil = t; yontemCiz(); });
+  sekmeler($('#olcFpr'), [{ id: '5', ad: 'yanlış alarm hedefi %5' }, { id: '1', ad: '%1' }], fprSec, function (f) { fprSec = f; yontemCiz(); });
+  $('#yontemLej').innerHTML = SINIF.map(function (s) { return '<span style="cursor:default"><i style="background:' + SRENK[s] + '"></i>' + s + '</span>'; }).join('') + '<span style="cursor:default;color:#c0392b">▭ kesikli çerçeve: basit enerji eşiği</span>';
+  function ampCiz() {
+    var k = kur($('#ampCv')); if (!k) return; var c = k.c, w = k.w, h = k.h, pl = 44, pr = 10, pt = 10, pb = 32, pw = w - pl - pr, ph = h - pt - pb;
+    function X(a) { return pl + pw * (a - 0.1) / 1.9; } function Y(v) { return pt + ph * (1 - v / 100); }
+    c.strokeStyle = '#e6ebf1'; for (var v = 0; v <= 100; v += 25) { c.beginPath(); c.moveTo(pl, Y(v)); c.lineTo(pl + pw, Y(v)); c.stroke(); yazi(c, '%' + v, pl - 5, Y(v), 10, '#8896a5', 'right'); }
+    [0.1, 0.5, 1, 1.5, 2].forEach(function (a) { yazi(c, fmt(a, 1), X(a), h - 18, 10, '#8896a5', 'center'); });
+    yazi(c, 'jammer_amp (bugünkü güç kaydırıcısı) →', pl + pw / 2, h - 5, 10, '#8896a5', 'center');
+    c.fillStyle = 'rgba(192,57,43,.08)'; c.fillRect(X(0.1) - 6, pt, X(0.2) - X(0.1) + 6, ph); yazi(c, 'zor bölge', X(0.2) + 6, pt + ph - 14, 11, '#a12b20');
+    SINIF.forEach(function (s, i) {
+      var L = OLC.amp_egrisi[s]; c.strokeStyle = SRENK[s]; c.lineWidth = 2; c.beginPath();
+      L.forEach(function (p, j) { if (j) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); }); c.stroke();
+      c.fillStyle = SRENK[s]; L.forEach(function (p) { c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3, 0, 6.3); c.fill(); });
+      c.fillRect(pl + pw - 90, pt + ph - 80 + i * 16, 12, 4); yazi(c, s, pl + pw - 72, pt + ph - 78 + i * 16, 11, '#33475b');
+    });
+    c.lineWidth = 1;
+  }
+  RENDER.push(yontemCiz, ampCiz); yontemCiz(); ampCiz();
+
+  /* ===================================================== 3. LİTERATÜR MATRİSİ */
+  var KOL = ['Biz (bugün)', 'Biz (hedef)', 'Secure-ISAC', 'Meftah 25/26', 'Arcangeloni 24', 'Schösser 26', 'CITADEL 26', 'Hong 23', 'Huso 26'];
+  var BILGI = ['Mevcut proje', 'Plan (henüz yapılmadı)', 'GitHub kodu; sonuç ve lisans yok', 'ISAC çift tehdit; ikili denetimli', 'ISAC, yalnız algılama', 'OFDMA spektrogram benchmark', 'Wi-Fi CSI, zero-day', 'Karar ağacı + IF; okunamadı', 'Iridium I/Q, tek-sınıf'];
+  var V = 'v', X_ = 'x', Kk = 'k', S = '?';
+  var M = [
+    ['6G ISAC senaryosu', [X_, V, V, V, V, X_, X_, X_, X_], []],
+    ['Haberleşme + algılama birlikte', [X_, V, V, V, X_, X_, X_, X_, X_], ['', '', '+ kamera', 'SCF + zaman-frekans']],
+    ['Algılamayı hedefleyen saldırı', [X_, V, V, Kk, V, X_, X_, X_, X_], ['', 'gürültü, sahte hedef, hız aldatma', '', 'çift tehdit jammer', 'aldatıcı']],
+    ['"Biri kaçırırsa diğeri?" ve "ikisi de kaçırdı" ölçümü', [X_, V, S, S, X_, X_, X_, X_, X_], ['', '', 'yayımlanmış sonuç yok', 'okunamadı']],
+    ['Ham I/Q kullanır', [Kk, V, S, Kk, X_, X_, X_, S, V], ['yalnız I', '', '', 'spektral korelasyon', 'algılama çıktısı', 'spektrogram', 'CSI', 'paket düzeyi olabilir']],
+    ['Görülmemiş saldırı testi', [Kk, V, V, X_, Kk, V, V, V, Kk], ['yalnız pulse', 'tür ve aile', '--held-out (ajan, koddan)', 'gelecek iş', 'normalle eğitilmiş VAE']],
+    ['Saldırı ailesi saklanır', [X_, V, S, X_, X_, X_, Kk, S, X_], []],
+    ['Eşik yalnız normal veriden', [Kk, V, V, X_, V, Kk, V, S, V], ['sabit contamination', '', 'koddan', '', 'Pfa = 0,05']],
+    ['Eşiğin yeni ortamda bozulması ölçülür', [X_, V, S, S, X_, X_, X_, S, V], []],
+    ['Gerçek ölçüm verisi', [X_, Kk, Kk, S, X_, X_, V, V, V], ['', 'koşullu', 'gerçek sahne, sentetik saldırı']],
+    ['Zamansal / sıralı karar', [X_, V, S, S, X_, X_, X_, S, Kk], ['', 'CUSUM']],
+    ['Kod / veri açık', [V, V, Kk, S, S, V, S, S, V], ['', 'lisanslı üreteç', 'lisans yok']]
+  ];
+  (function matris() {
+    var SIM_ = { v: '✔', x: '✖', k: '◐', '?': '?' }, CLS = { v: 'v', x: 'x', k: 'k', '?': 's' };
+    var t = '<tr><th>Özellik</th>' + KOL.map(function (k, i) { return '<th title="' + BILGI[i] + '">' + k + '</th>'; }).join('') + '</tr>';
+    M.forEach(function (r) {
+      var digerlerinde = r[1].slice(2).indexOf(V) >= 0, fark = r[1][1] === V && !digerlerinde;
+      t += '<tr class="' + (fark ? 'fark' : '') + '"><td>' + r[0] + '</td>';
+      r[1].forEach(function (v, i) { t += '<td class="h ' + CLS[v] + (i === 1 ? ' biz2' : '') + '" data-n="' + KOL[i] + ': ' + (r[2][i] || (v === V ? 'var' : v === X_ ? 'yok' : v === Kk ? 'kısmen' : 'doğrulanamadı')).replace(/"/g, '&quot;') + '">' + SIM_[v] + '</td>'; });
+      t += '</tr>';
+    });
+    var kap = $('#matris'); kap.innerHTML = t;
+    $$('td.h', kap).forEach(function (td) { td.onmousemove = function (e) { ipucu(td.getAttribute('data-n'), e); }; td.onmouseleave = function () { ipucu(null); }; });
+  })();
+
+  /* ===================================================== 4. SİNYAL VE SALDIRILAR */
+  var AILE = [
+    { id: 'genis', ad: 'Geniş bant gürültü', s: ['normal', 'constant', 'markov'] },
+    { id: 'dar', ad: 'Dar bant (ton)', s: ['tone', 'multitone'] },
+    { id: 'degisen', ad: 'Zamanla değişen', s: ['sweep', 'fh', 'pulse'] },
+    { id: 'protokol', ad: 'Protokol-farkında (6G odağı)', s: ['pilot', 'sync', 'reaktif'] }
+  ];
+  var SAL = {
+    normal: { ad: 'Normal (saldırı yok)', d: 'ayni', bugun: 'normal', acik: 'Yalnız meşru sinyal ve gürültü. Yarınki sinyalde trafik açık/kapalı olduğu için "boş" anlar da normaldir.' },
+    constant: { ad: 'Sürekli gürültü', d: 'ayni', bugun: 'constant', acik: 'Bandın tamamına sürekli gürültü. Enerjiyi belirgin artırır; yakalaması görece kolay.' },
+    markov: { ad: 'Markov patlama', d: 'gel', bugun: null, acik: 'Saldırı öbek öbek açılıp kapanır (iki durumlu zincir). Bugün yalnız Python yan simülasyonunda var; I/Q üretecine bağlanacak.' },
+    tone: { ad: 'Tek ton', d: 'ayni', bugun: 'tone', acik: 'Tek bir frekansta güçlü sinyal. Spektrogramda yatay çizgi.' },
+    multitone: { ad: 'Çoklu ton', d: 'yeni', bugun: null, acik: 'Birkaç frekansta aynı anda ton. Tek-tonla aynı ailede; aile saklama testinde kullanılır.' },
+    sweep: { ad: 'Süpürme (chirp)', d: 'ayni', bugun: 'sweep', acik: 'Frekansı sürekli değişen jammer. Spektrogramda eğik çizgiler.' },
+    fh: { ad: 'Frekans atlamalı ton', d: 'yeni', bugun: null, acik: 'Belirli aralıklarla rastgele frekansa atlar.' },
+    pulse: { ad: 'Darbeli (aç/kapa)', d: 'gel', bugun: 'pulse', acik: 'Bugünkü şemada kapı hiç tam kapanmıyor (genlik 0,5–1,1). Yarın gerçek aç/kapa: zamanın %20\'sinde açık (URLLC tarzı kısa saldırı).' },
+    pilot: { ad: 'Pilot-farkında', d: 'yeni', bugun: null, acik: 'Yalnızca 4 pilot alt taşıyıcısını bozar: kanal tahmini çöker ama toplam enerji çok az artar (hedeflediği taşıyıcıda güçlü, bandın geri kalanında yok). Literatürde görülmemişken en zor yakalanan saldırı sınıflarından (Schösser 2026).' },
+    sync: { ad: 'Senkron bloğu hizalı', d: 'yeni', bugun: null, acik: 'Yalnızca senkron/yayın bloklarında yayın yapar (5G\'deki SSB benzeri). Zamanın çok küçük kısmında açık, bağlantı kurulumunu hedefler.' },
+    reaktif: { ad: 'Reaktif', d: 'gel', bugun: null, acik: 'Kanalda trafik gördükten bir sembol sonra saldırır; boşta susar. Bugün yalnız Python yan simülasyonunda var.' }
+  };
+  var secSal = 'pilot', tohum = 7;
+  function saldiriGrid() {
+    var g = $('#saldiriGrid'); g.innerHTML = '';
+    AILE.forEach(function (a) {
+      var d = el('div', 'aile', '<h4>' + a.ad + '</h4>');
+      a.s.forEach(function (id) {
+        var b = el('button', 'sald' + (id === secSal ? ' secili' : ''), SAL[id].ad + ' <span style="float:right">' + (id === 'normal' ? '' : '<span class="etiket d-' + SAL[id].d + '">' + (SAL[id].d === 'ayni' ? 'var' : SAL[id].d === 'gel' ? 'gelişecek' : 'yeni') + '</span>') + '</span>');
+        b.type = 'button'; b.onclick = function () { secSal = id; saldiriGrid(); spekCiz(); };
+        d.appendChild(b);
+      });
+      g.appendChild(d);
+    });
+  }
+  /* --- OFDM taslağı --- */
+  var N = 64, CP = 16, L = N + CP, NS = 56;
+  function ofdm(tur, js, seed) {
+    var rng = SIM.mulberry32(seed * 7919 + 3), rj = SIM.mulberry32(seed * 104729 + 11);
+    function g(r) { var u = r() || 1e-12, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var COS = [], SN = []; for (var q = 0; q < N; q++) { COS.push(Math.cos(2 * Math.PI * q / N)); SN.push(Math.sin(2 * Math.PI * q / N)); }
+    function sembol(Xk) { /* Xk: {k: [re, im]} -> CP'li zaman sembolü */
+      var re = new Float64Array(L), im = new Float64Array(L), keys = Object.keys(Xk);
+      for (var n = 0; n < L; n++) {
+        var m = (n - CP + N) % N, a = 0, b = 0;
+        for (var i = 0; i < keys.length; i++) { var k = +keys[i], idx = ((k * m) % N + N) % N, x = Xk[keys[i]]; a += x[0] * COS[idx] - x[1] * SN[idx]; b += x[0] * SN[idx] + x[1] * COS[idx]; }
+        re[n] = a / Math.sqrt(N); im[n] = b / Math.sqrt(N);
+      }
+      return [re, im];
+    }
+    function qpsk(r, g_) { return [(r() < 0.5 ? -1 : 1) * g_ / Math.SQRT2, (r() < 0.5 ? -1 : 1) * g_ / Math.SQRT2]; }
+    var PILOT = [-21, -7, 7, 21], aktif = [], durum = 1;
+    for (var s = 0; s < NS; s++) { var z = rng(); durum = durum ? (z < 0.12 ? 0 : 1) : (z < 0.3 ? 1 : 0); aktif.push(durum); }
+    var xr = new Float64Array(NS * L), xi = new Float64Array(NS * L), Ps = 0, say = 0;
+    for (s = 0; s < NS; s++) {
+      var Xk = {};
+      if (s % 14 === 0) { for (var k = -12; k <= 12; k++) if (k) Xk[k] = [(rng() < 0.5 ? -1.4 : 1.4), 0]; }
+      else if (aktif[s]) { for (k = -26; k <= 26; k++) if (k) Xk[k] = qpsk(rng, PILOT.indexOf(k) >= 0 ? 1.6 : 1); }
+      var t = sembol(Xk);
+      for (var n = 0; n < L; n++) { xr[s * L + n] = t[0][n]; xi[s * L + n] = t[1][n]; if (aktif[s]) { Ps += t[0][n] * t[0][n] + t[1][n] * t[1][n]; say++; } }
+    }
+    Ps /= Math.max(1, say);
+    var T = NS * L, jr = new Float64Array(T), ji = new Float64Array(T), A = Math.sqrt(Ps * Math.pow(10, js / 10));
+    function gurultuEkle(s) { for (var n = 0; n < L; n++) { jr[s * L + n] += A * g(rj) / Math.SQRT2; ji[s * L + n] += A * g(rj) / Math.SQRT2; } }
+    function hizali(s, kler) {
+      var Xk = {}, gg = Math.sqrt(N / 52); /* hedeflenen alt taşıyıcıda, geniş bant jammer ile aynı güç yoğunluğu */ kler.forEach(function (k) { Xk[k] = qpsk(rj, gg); });
+      var t = sembol(Xk); for (var n = 0; n < L; n++) { jr[s * L + n] += A * t[0][n]; ji[s * L + n] += A * t[1][n]; }
+    }
+    var mdurum = 0, faz = 0, fk = 10;
+    for (s = 0; s < NS; s++) {
+      if (tur === 'constant') gurultuEkle(s);
+      if (tur === 'markov') { var z2 = rj(); mdurum = mdurum ? (z2 < 0.25 ? 0 : 1) : (z2 < 0.18 ? 1 : 0); if (mdurum) gurultuEkle(s); }
+      if (tur === 'pulse' && s % 10 < 2) gurultuEkle(s);
+      if (tur === 'reaktif' && s > 0 && aktif[s - 1]) gurultuEkle(s);
+      if (tur === 'pilot') hizali(s, PILOT);
+      if (tur === 'sync' && s % 14 === 0) { var kl = []; for (var kk = -12; kk <= 12; kk++) if (kk) kl.push(kk); hizali(s, kl); }
+      if (tur === 'fh' && s % 4 === 0) fk = Math.round(rj() * 48) - 24;
+      if (tur === 'tone' || tur === 'multitone' || tur === 'sweep' || tur === 'fh') {
+        for (n = 0; n < L; n++) {
+          var idx = s * L + n;
+          if (tur === 'tone') { jr[idx] = A * Math.cos(2 * Math.PI * 10 * idx / N); ji[idx] = A * Math.sin(2 * Math.PI * 10 * idx / N); }
+          else if (tur === 'multitone') { [-18, 4, 15].forEach(function (m) { jr[idx] += A / Math.sqrt(3) * Math.cos(2 * Math.PI * m * idx / N); ji[idx] += A / Math.sqrt(3) * Math.sin(2 * Math.PI * m * idx / N); }); }
+          else { var f = tur === 'fh' ? fk : -26 + 52 * ((idx / (8 * L)) % 1); faz += 2 * Math.PI * f / N; jr[idx] = A * Math.cos(faz); ji[idx] = A * Math.sin(faz); }
+        }
+      }
+    }
+    var sg = Math.sqrt(Ps * Math.pow(10, -25 / 10) / 2), P0 = 0, P1 = 0, acik = 0, rr = new Float64Array(T), ri = new Float64Array(T);
+    for (n = 0; n < T; n++) {
+      var a = xr[n] + sg * g(rng), b = xi[n] + sg * g(rng);
+      P0 += a * a + b * b; rr[n] = a + jr[n]; ri[n] = b + ji[n]; P1 += rr[n] * rr[n] + ri[n] * ri[n];
+      if (jr[n] !== 0 || ji[n] !== 0) acik++;
+    }
+    var grid = [], ref = [], jam = [];
+    for (s = 0; s < NS; s++) {
+      var fj = SIM.fft(jr.slice(s * L + CP, s * L + L), ji.slice(s * L + CP, s * L + L)), cj = [];
+      for (k = 0; k < N; k++) { var sj = (k + N / 2) % N; cj.push(10 * Math.log10((fj.re[sj] * fj.re[sj] + fj.im[sj] * fj.im[sj]) / N + 1e-9)); }
+      jam.push(cj);
+      var f1 = SIM.fft(rr.slice(s * L + CP, s * L + L), ri.slice(s * L + CP, s * L + L));
+      var f0 = SIM.fft(xr.slice(s * L + CP, s * L + L), xi.slice(s * L + CP, s * L + L));
+      var col = [], col0 = [];
+      for (k = 0; k < N; k++) { var src = (k + N / 2) % N; col.push(10 * Math.log10((f1.re[src] * f1.re[src] + f1.im[src] * f1.im[src]) / N + 1e-6)); col0.push(10 * Math.log10((f0.re[src] * f0.re[src] + f0.im[src] * f0.im[src]) / N + 1e-6)); }
+      grid.push(col); ref.push(col0);
+    }
+    var jmx = -999; jam.forEach(function (c) { c.forEach(function (v) { if (v > jmx) jmx = v; }); });
+    var maske = jam.map(function (c) { return c.map(function (v) { return v > jmx - 12 && v > -25; }); });
+    return { grid: grid, ref: ref, maske: maske, artis: 10 * Math.log10(P1 / P0), gorev: acik / T * 100 };
+  }
+  function renk(t) { /* 0..1 -> lacivert-mavi-sarı */
+    t = Math.max(0, Math.min(1, t));
+    var d = [[12, 20, 45], [31, 80, 150], [40, 160, 150], [235, 205, 80], [255, 245, 200]], i = Math.min(3, Math.floor(t * 4)), u = t * 4 - i;
+    return [0, 1, 2].map(function (j) { return Math.round(d[i][j] + (d[i + 1][j] - d[i][j]) * u); });
+  }
+  function isiHaritasi(cv, grid, vmax, aralik, maske) {
+    var k = kur(cv); if (!k) return; var c = k.c, w = k.w, h = k.h, nx = grid.length, ny = grid[0].length;
+    var off = document.createElement('canvas'); off.width = nx; off.height = ny; var oc = off.getContext('2d'), img = oc.createImageData(nx, ny);
+    for (var x = 0; x < nx; x++) for (var y = 0; y < ny; y++) { var col = renk((grid[x][ny - 1 - y] - (vmax - aralik)) / aralik), p = (y * nx + x) * 4; if (maske && maske[x] && maske[x][ny - 1 - y]) col = [Math.round(col[0] * 0.25 + 190), Math.round(col[1] * 0.25 + 25), Math.round(col[2] * 0.25 + 30)]; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255; }
+    oc.putImageData(img, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(off, 0, 0, w, h);
+    yazi(c, 'frekans ↑', 6, 10, 10, '#fff'); yazi(c, 'zaman →', w - 6, h - 9, 10, '#fff', 'right');
+  }
+  function stft(x) {
+    var n = x.i.length, W = 64, hop = 32, out = [];
+    for (var s = 0; s + W <= n; s += hop) {
+      var re = new Float64Array(W), im = new Float64Array(W);
+      for (var i = 0; i < W; i++) { var w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (W - 1)); re[i] = x.i[s + i] * w; im[i] = x.q[s + i] * w; }
+      var F = SIM.fft(re, im), col = [];
+      for (var k = 0; k < W; k++) { var src = (k + W / 2) % W; col.push(10 * Math.log10((F.re[src] * F.re[src] + F.im[src] * F.im[src]) / W + 1e-6)); }
+      out.push(col);
+    }
+    return out;
+  }
+  function enb(grid) { var v = []; grid.forEach(function (c) { c.forEach(function (x) { v.push(x); }); }); v.sort(function (a, b) { return a - b; }); return v[Math.floor(v.length * 0.99)]; }
+  function guc(x) { var s = 0; for (var i = 0; i < x.i.length; i++) s += x.i[i] * x.i[i] + x.q[i] * x.q[i]; return s / x.i.length; }
+  function spekCiz() {
+    var js = +$('#js').value; $('#jsD').textContent = (js > 0 ? '+' : '') + js + ' dB';
+    var info = SAL[secSal];
+    /* bugün */
+    var ref = SIM.simule('normal', 0, { n: 2048, seed: tohum }), amp = Math.pow(10, js / 20);
+    var ortu = $('#yokOrtu');
+    var bug = info.bugun ? SIM.simule(info.bugun, amp, { n: 2048, seed: tohum }) : ref;
+    var gr = stft(bug.kanal), gr0 = stft(ref.kanal);
+    var goster = $('#jamGoster').checked, mskB = null;
+    if (goster && info.bugun && secSal !== 'normal') { var gj = stft(bug.jam), mj = -999; gj.forEach(function (c) { c.forEach(function (v) { if (v > mj) mj = v; }); }); mskB = gj.map(function (c) { return c.map(function (v) { return v > mj - 12; }); }); }
+    isiHaritasi($('#spBugun'), gr, enb(gr0) + 14, 48, mskB);
+    if (!info.bugun) { ortu.style.display = 'flex'; ortu.innerHTML = 'Bu saldırı bugünkü sistemde YOK<br><span style="font-weight:400;font-size:.85rem">1 kHz\'lik tek tonda pilot, senkron bloğu veya trafik yapısı bulunmuyor.</span>'; $('#enBugun').innerHTML = '—'; }
+    else {
+      ortu.style.display = 'none';
+      $('#enBugun').innerHTML = secSal === 'normal' ? 'Referans.' : 'Toplam enerji artışı: <b>' + fmt(10 * Math.log10(guc(bug.kanal) / guc(ref.kanal)), 1) + ' dB</b> · eşdeğer jammer_amp = ' + fmt(amp, 2) + (amp > 2 ? ' <span style="color:#a12b20">(bugünkü kaydırıcı 2\'de biter)</span>' : '');
+    }
+    /* yarın */
+    var o = ofdm(secSal, js, tohum);
+    isiHaritasi($('#spYarin'), o.grid, enb(o.ref) + 12, 46, goster && secSal !== 'normal' ? o.maske : null);
+    var zor = secSal !== 'normal' && o.artis < 1;
+    $('#enYarin').innerHTML = secSal === 'normal' ? 'Referans: dikey boşluklar trafiğin kapalı olduğu anlar; parlak orta bant senkron blokları.' : 'Toplam enerji artışı: <b style="color:' + (zor ? '#a12b20' : '#1c2733') + '">' + fmt(o.artis, 1) + ' dB</b> · jammer zamanın <b>%' + Math.round(o.gorev) + '</b>\'inde açık' + (zor ? ' <span class="etiket d-yeni">basit enerji eşiği burada zorlanır</span>' : '');
+    $('#saldiriAciklama').innerHTML = '<b>' + info.ad + '</b> ' + (secSal === 'normal' ? '' : rozet(info.d)) + '<br>' + info.acik;
+  }
+  $('#js').oninput = spekCiz; $('#jamGoster').onchange = spekCiz; $('#yeniRast').onclick = function () { tohum++; spekCiz(); };
+  saldiriGrid(); RENDER.push(spekCiz); spekCiz();
+
+  /* ===================================================== 5. KANAL */
+  function tapCiz(cv, taps) {
+    var k = kur(cv); if (!k) return; var c = k.c, w = k.w, h = k.h, pb = 18;
+    c.strokeStyle = '#b9c3cf'; c.beginPath(); c.moveTo(10, h - pb); c.lineTo(w - 10, h - pb); c.stroke();
+    taps.forEach(function (v, i) { var x = 28 + i * ((w - 56) / 9), y = h - pb - v * (h - pb - 14); c.strokeStyle = '#1f5fa8'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, h - pb); c.lineTo(x, y); c.stroke(); c.fillStyle = '#1f5fa8'; c.beginPath(); c.arc(x, y, 4, 0, 6.3); c.fill(); c.lineWidth = 1; });
+    yazi(c, 'gecikme →', w - 10, h - 6, 10, '#8896a5', 'right'); yazi(c, 'güç', 6, 8, 10, '#8896a5');
+  }
+  function takimCiz() {
+    var k = kur($('#takim')); if (!k) return; var c = k.c, w = k.w, h = k.h, r = SIM.mulberry32(5);
+    var multi = $('#kMulti').checked, cfo = $('#kCfo').checked, iq = $('#kIq').checked, gur = $('#kGur').checked;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e6ebf1'; c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
+    function g() { var u = r() || 1e-12, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var onceki = [[0, 0], [0, 0]], sc = Math.min(w, h) / 3.6;
+    for (var n = 0; n < 700; n++) {
+      var s = [(r() < 0.5 ? -1 : 1) / Math.SQRT2, (r() < 0.5 ? -1 : 1) / Math.SQRT2], a = s[0], b = s[1];
+      if (multi) { var p1 = onceki[0], p2 = onceki[1]; a += 0.22 * (p1[0] * 0.36 - p1[1] * 0.93) + 0.12 * (p2[0] * 0.76 + p2[1] * 0.65); b += 0.22 * (p1[0] * 0.93 + p1[1] * 0.36) + 0.12 * (-p2[0] * 0.65 + p2[1] * 0.76); }
+      onceki = [s, onceki[0]];
+      if (cfo) { var th = 0.0011 * n, ca = Math.cos(th), sa = Math.sin(th), t = a * ca - b * sa; b = a * sa + b * ca; a = t; }
+      if (iq) { var a2 = a + 0.17 * a, b2 = b - 0.17 * b; a = a2; b = b2 + 0.1 * a; }
+      if (gur) { a += 0.06 * g(); b += 0.06 * g(); }
+      c.fillStyle = 'rgba(31,95,168,.45)'; c.beginPath(); c.arc(w / 2 + a * sc, h / 2 - b * sc, 2, 0, 6.3); c.fill();
+    }
+  }
+  function kanalCiz() { tapCiz($('#tapBugun'), [1, 0.18]); tapCiz($('#tapYarin'), [1, 0.62, 0.48, 0.22, 0.3, 0.12, 0.16, 0.05, 0.07]); takimCiz(); }
+  $$('.kusur').forEach(function (e) { e.onchange = takimCiz; }); RENDER.push(kanalCiz); kanalCiz();
+
+  /* ===================================================== 6. EŞİK */
+  var esikSinif = 'tone';
+  function nicelik(a, q) { var s = a.slice().sort(function (x, y) { return x - y; }), p = (s.length - 1) * q, i = Math.floor(p), u = p - i; return s[i] + (s[Math.min(s.length - 1, i + 1)] - s[i]) * u; }
+  function esikCiz() {
+    var fpr = 0.001 * Math.pow(200, +$('#fpr').value / 100); $('#fprD').textContent = '%' + fmt(fpr * 100, fpr < 0.01 ? 2 : 1);
+    var Sk = OLC.skorlar, esik = nicelik(Sk.kalibrasyon, 1 - fpr);
+    var k = kur($('#skorCv')); if (!k) return; var c = k.c, w = k.w, h = k.h, pl = 10, pr = 10, pt = 18, pb = 24, pw = w - pl - pr, ph = h - pt - pb;
+    var tum = Sk.normal_test.concat(Sk[esikSinif]), lo = nicelik(tum, 0.001), hi = nicelik(tum, 0.995), NB = 60;
+    function hist(a) { var H = new Array(NB).fill(0); a.forEach(function (v) { var b = Math.floor((v - lo) / (hi - lo) * NB); H[Math.max(0, Math.min(NB - 1, b))]++; }); return H.map(function (x) { return x / a.length; }); }
+    var h0 = hist(Sk.normal_test), h1 = hist(Sk[esikSinif]), mx = Math.sqrt(Math.max(Math.max.apply(null, h0), Math.max.apply(null, h1)));
+    [[h0, 'rgba(46,125,84,.65)'], [h1, SRENK[esikSinif] + 'aa']].forEach(function (z) { c.fillStyle = z[1]; z[0].forEach(function (v, i) { var bh = Math.sqrt(v) / mx * ph; c.fillRect(pl + i * pw / NB, pt + ph - bh, pw / NB - 1, bh); }); });
+    var ex = pl + (esik - lo) / (hi - lo) * pw; c.strokeStyle = '#1c2733'; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(ex, pt - 4); c.lineTo(ex, pt + ph); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
+    yazi(c, 'eşik', ex + 5, pt, 11, '#1c2733'); yazi(c, 'anomali skoru →  (dikey eksen kök ölçekli)', pl + pw / 2, h - 8, 10, '#8896a5', 'center');
+    yazi(c, '■ normal', pl, 8, 11, '#2E7D54'); yazi(c, '■ ' + esikSinif, pl + 70, 8, 11, SRENK[esikSinif]);
+    var gercek = Sk.normal_test.filter(function (v) { return v > esik; }).length / Sk.normal_test.length * 100;
+    $('#esikSonuc').innerHTML = 'Gerçekleşen yanlış alarm (ayrı normal testte): <b>%' + fmt(gercek, 2) + '</b> &nbsp;·&nbsp; Yakalama: ' + SINIF.map(function (s) { return '<span style="color:' + SRENK[s] + ';font-weight:700">' + s + ' %' + fmt(Sk[s].filter(function (v) { return v > esik; }).length / Sk[s].length * 100, 1) + '</span>'; }).join(' · ');
+  }
+  sekmeler($('#esikSinif'), SINIF.map(function (s) { return { id: s, ad: s, renk: SRENK[s] }; }), esikSinif, function (s) { esikSinif = s; esikCiz(); });
+  $('#fpr').value = 74; $('#fpr').oninput = esikCiz; RENDER.push(esikCiz); esikCiz();
+
+  /* ===================================================== 7. PROTOKOL */
+  var sakli = 'protokol';
+  function aileCiz() {
+    var g = $('#aileGrid'); g.innerHTML = '';
+    AILE.forEach(function (a) {
+      var d = el('div', 'aile' + (a.id === sakli ? ' sakli' : ''), '<h4>' + a.ad + (a.id === sakli ? ' · SAKLI' : '') + '</h4><div class="kucuk">' + a.s.filter(function (x) { return x !== 'normal'; }).map(function (x) { return SAL[x].ad; }).join('<br>') + '</div>');
+      d.style.cursor = 'pointer'; d.onclick = function () { sakli = a.id; aileCiz(); }; g.appendChild(d);
+    });
+    function ad(a) { return a.s.filter(function (x) { return x !== 'normal'; }).map(function (x) { return SAL[x].ad.toLowerCase(); }).join(', '); }
+    var s = AILE.filter(function (a) { return a.id === sakli; })[0], bil = AILE.filter(function (a) { return a.id !== sakli; });
+    $('#aileSonuc').innerHTML = '<div class="tablo-kutu"><table><tr><th>Aşama</th><th>Eğitimde ne görür?</th><th>Testte ne beklenir?</th></tr>' +
+      '<tr><td><b>Saldırı dedektörü</b></td><td>Yalnızca <b>normal</b> kayıtlar (saldırı görmez)</td><td><b>' + ad(s) + '</b> "anormal" bulunmalı</td></tr>' +
+      '<tr><td><b>Eşik</b></td><td>Ayrı normal kalibrasyon kayıtları</td><td>Yeni kayıtta yanlış alarm hedefe yakın kalmalı</td></tr>' +
+      '<tr><td><b>Tür sınıflandırıcı</b></td><td>Bilinen aileler: ' + bil.map(ad).join('; ') + '</td><td>Saklanan aile için <b>"bilmiyorum"</b> demeli; bilinenleri doğru türe atamalı</td></tr></table></div>' +
+      '<p class="kucuk soluk" style="margin:8px 0 0">Sonra sıradaki aile saklanır; dört ailenin hepsi için tekrarlanır ve sonuçlar ayrı ayrı raporlanır.</p>';
+  }
+  aileCiz();
+  (function bloklar() {
+    var r = SIM.mulberry32(9), h = ''; for (var i = 0; i < 96; i++) h += '<i style="background:' + (r() < 0.7 ? '#1f5fa8' : '#c0392b') + '"></i>'; $('#blokBugun').innerHTML = h;
+    var ad = ['Kayıt A', 'Kayıt B', 'Kayıt C', 'Kayıt D'], rk = ['#1f5fa8', '#1f5fa8', '#e8a33d', '#c0392b'], g = '';
+    for (var j = 0; j < 4; j++) { g += '<div style="margin:3px 8px 3px 0"><div class="kucuk soluk">' + ad[j] + '</div><div class="bloklar" style="margin:0">'; for (var q = 0; q < 12; q++) g += '<i style="background:' + rk[j] + '"></i>'; g += '</div></div>'; }
+    $('#blokYarin').innerHTML = g;
+  })();
+
+  /* ===================================================== 8. CUSUM */
+  var cTohum = 3, cFa = 0.01;
+  function cusumCiz() {
+    var mu = +$('#mu').value; $('#muD').textContent = fmt(mu, 1);
+    var r = SIM.mulberry32(cTohum * 31 + 1), T = 30000, KK = mu / 2, i;
+    function g() { var u = r() || 1e-12, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var kal = [], test = []; for (i = 0; i < T; i++) kal.push(g()); for (i = 0; i < T; i++) test.push(g());
+    function birik(x, h) { var S = 0; return x.map(function (v) { S = Math.max(0, Math.min(h + 1, S + v - KK)); return S; }); }
+    function oran(x, e) { var n = 0; for (var j = 0; j < x.length; j++) if (x[j] > e) n++; return n / x.length; }
+    /* iki yöntemin eşiği de YALNIZ normal veriden, aynı yanlış alarm hedefine göre */
+    var sirali = kal.slice().sort(function (a, b) { return a - b; }), ESIK = sirali[Math.floor((1 - cFa) * (T - 1))];
+    var lo = 0, hi = 60; for (var it = 0; it < 22; it++) { var m = (lo + hi) / 2; if (oran(birik(kal, m), m) > cFa) lo = m; else hi = m; }
+    var H = hi, d = 0, st = [], sk = [];
+    for (i = 0; i < T; i++) { var z = r(); d = d ? (z < 0.07 ? 0 : 1) : (z < 0.025 ? 1 : 0); st.push(d); sk.push(g() + mu * d); }
+    var cs = birik(sk, H);
+    function olc(alarm) {
+      var obek = 0, yak = 0, gec = 0, kap = 0, sal = 0, i = 0;
+      while (i < T) {
+        if (st[i]) { obek++; var j = i, bul = -1; while (j < T && st[j]) { sal++; if (alarm(j)) { kap++; if (bul < 0) bul = j - i; } j++; } if (bul >= 0) { yak++; gec += bul; } i = j; }
+        else i++;
+      }
+      return { yak: yak / obek * 100, gec: yak ? gec / yak : 0, kap: kap / sal * 100 };
+    }
+    var tek = olc(function (i) { return sk[i] > ESIK; }), cum = olc(function (i) { return cs[i] > H; });
+    var ya1 = oran(test, ESIK) * 100, ya2 = oran(birik(test, H), H) * 100;
+    $('#cusumTablo').innerHTML = '<tr><th>Yöntem</th><th class="sayi">Saldırı süresince alarmın açık olduğu oran</th><th class="sayi">En az bir kez yakalanan saldırı öbeği</th><th class="sayi">İlk alarma kadar gecikme (pencere)</th><th class="sayi">Saldırısız veride yanlış alarm</th></tr>' +
+      '<tr><td>Bugün: tek pencere</td><td class="sayi">%' + fmt(tek.kap, 0) + '</td><td class="sayi">%' + fmt(tek.yak, 0) + '</td><td class="sayi">' + fmt(tek.gec, 1) + '</td><td class="sayi">%' + fmt(ya1, 1) + '</td></tr>' +
+      '<tr class="vurgu"><td><b>Yarın: CUSUM (biriktirerek)</b></td><td class="sayi"><b>%' + fmt(cum.kap, 0) + '</b></td><td class="sayi">%' + fmt(cum.yak, 0) + '</td><td class="sayi">' + fmt(cum.gec, 1) + '</td><td class="sayi">%' + fmt(ya2, 1) + '</td></tr>';
+    var k = kur($('#cusumCv')); if (!k) return; var c = k.c, w = k.w, h = k.h, n = 320, pl = 8, pw = w - 16, h1 = h * 0.46, h2 = h * 0.46, y2 = h - h2;
+    function X(i) { return pl + pw * i / (n - 1); }
+    for (i = 0; i < n; i++) if (st[i]) { c.fillStyle = 'rgba(192,57,43,.12)'; c.fillRect(X(i), 0, pw / n + 1, h); }
+    var alt = -3.5, ust = Math.max(5, mu + 3.2); function Y1(v) { return 4 + (h1 - 8) * (1 - (Math.max(alt, Math.min(ust, v)) - alt) / (ust - alt)); }
+    c.strokeStyle = '#1f5fa8'; c.beginPath(); for (i = 0; i < n; i++) { if (i) c.lineTo(X(i), Y1(sk[i])); else c.moveTo(X(i), Y1(sk[i])); } c.stroke();
+    c.strokeStyle = '#1c2733'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(pl, Y1(ESIK)); c.lineTo(pl + pw, Y1(ESIK)); c.stroke(); c.setLineDash([]);
+    yazi(c, 'Bugün: her pencerenin skoru ve sabit eşik', pl + 4, 11, 11, '#33475b');
+    var mx = H + 2; function Y2(v) { return y2 + (h2 - 6) * (1 - v / mx); }
+    c.strokeStyle = '#2E7D54'; c.lineWidth = 2; c.beginPath(); for (i = 0; i < n; i++) { if (i) c.lineTo(X(i), Y2(cs[i])); else c.moveTo(X(i), Y2(cs[i])); } c.stroke(); c.lineWidth = 1;
+    c.strokeStyle = '#1c2733'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(pl, Y2(H)); c.lineTo(pl + pw, Y2(H)); c.stroke(); c.setLineDash([]);
+    yazi(c, 'Yarın: biriken kanıt (CUSUM) ve eşik', pl + 4, y2 + 6, 11, '#33475b');
+  }
+  sekmeler($('#cusumFa'), [{ id: '0.01', ad: 'yanlış alarm hedefi %1' }, { id: '0.05', ad: '%5' }], '0.01', function (f) { cFa = +f; cusumCiz(); });
+  $('#mu').oninput = cusumCiz; $('#cusumYeni').onclick = function () { cTohum++; cusumCiz(); };
+  RENDER.push(cusumCiz); cusumCiz();
+
+  /* ===================================================== 10. YOL HARİTASI */
+  var FAZ = [
+    { id: 'P0', ad: 'P0 · ISAC deneme (git/gitme)', b: 1, s: 3, hedef: 'İki göz gerçekten birbirini tamamlıyor mu?', g: ['Küçük ISAC-OFDM + yankı üreteci (NumPy)', 'Haberleşme ve algılama saldırıları, jammer konumu', 'Yalnız-haberleşme, yalnız-algılama, VEYA, skor birleştirme; aynı yanlış alarm', 'Aile × göz × güç tablosu: kurtarma ve ikisi de kaçırdı oranları', 'Sahte hedefte kaçırma oranını ölç (sınır olarak)', 'Danışmanla karar toplantısı'], c: 'Kısa deneme raporu', k: 'Birleştirme VEYA\'dan fazlasını veriyor mu? Vermiyorsa yön değiştir.' },
+    { id: 'F0', ad: 'F0 · Deney altyapısı', b: 4, s: 1, hedef: 'Mevcut veriyle güçlü, tekrarlanabilir bir temel.', g: ['feat() ve model kodunu notebook\'tan modüllere taşı', 'I + Q öznitelikleri ekle', 'Kayıt bazlı bölme ve normalden eşik kalibrasyonu', 'AUROC, TPR@FPR metrik modülü; çok tohum', 'Tüm 4 türü sırayla sakla; enerji, LOF, Mahalanobis baz çizgileri'], c: 'Güçlendirilmiş "bugünkü sistem" sonuç tablosu', k: 'Mevcut yöntem baz çizgilere karşı nerede duruyor?' },
+    { id: 'F1', ad: 'F1 · Gerçekçi sinyal ve kanal', b: 5, s: 3, hedef: '1 kHz tondan OFDM\'e geçiş.', g: ['OFDM üreteci (pilot, senkron bloğu, trafik aç/kapa)', 'Çok yollu değişen kanal, Doppler, CFO, IQ dengesizliği', 'dB olarak kalibre jammer gücü', 'Yapılandırma dosyalarıyla tek komutta veri üretimi', 'GNU Radio ile bir OFDM çapraz kontrol şeması'], c: 'Yeni veri seti v1', k: 'Yeni veride sistem hâlâ çalışıyor mu? (Düşüş beklenir.)' },
+    { id: 'F2', ad: 'F2 · Saldırı kataloğu', b: 7, s: 3, hedef: '4 türden ~10 türe, 4 aileye.', g: ['Çoklu ton, frekans atlama, gerçek aç/kapa darbe', 'Pilot-farkında ve senkron-hizalı saldırılar', 'Reaktif ve Markov saldırgan', 'Her saldırı için fiziksel imza belgesi ve görsel kontrol', 'Aile etiketleri'], c: 'Saldırı kataloğu + veri seti v2', k: 'Enerji eşiğinin kaçırdığı saldırılar var mı? (Olmalı.)' },
+    { id: 'F3', ad: 'F3 · Modeller ve protokol', b: 10, s: 4, hedef: 'Dürüst "görülmemiş saldırı" karşılaştırması.', g: ['EIF, LOF, OCSVM, otoenkoder, Deep SVDD', 'Hong-tipi karar ağacı → Isolation Forest hibriti', 'max-logit / enerji skoru ile "bilmiyorum"', 'Tür bazlı ve aile bazlı saklama döngüsü', 'Küçük 1D-CNN karşılaştırması'], c: 'Ana sonuç tabloları (E1–E5, E8, E9)', k: 'Net bir avantaj var mı? Yoksa makale kıyas/protokol makalesi olur.' },
+    { id: 'F4', ad: 'F4 · Dış doğrulama (açık veri)', b: 13, s: 3, hedef: 'Kendi simülasyonumuzun dışına çık.', g: ['Alhazbi ve uygun diğer açık veri setleri için okuyucu', 'Kayıt/ortam dışı ve eşik aktarım analizi', 'Simülasyondan gerçeğe düşüşü raporla ve azaltmayı dene'], c: 'Aktarım tabloları (E6, E7)', k: 'Sonuçlar gerçek veride anlamlı mı?' },
+    { id: 'F4b', ad: 'F4b · SDR ölçümü (isteğe bağlı)', b: 14, s: 4, ek: true, hedef: 'Kendi gerçek verimiz.', g: ['Danışman/üniversite onayı; kablolu veya ekranlı düzenek', 'Verici + jammer + alıcı ile kısa ölçüm kampanyası', 'Gerçek veride E2, E6, E7 tekrarı'], c: 'Kendi ölçüm verimiz', k: 'Donanım ve izin var mı?' },
+    { id: 'F5', ad: 'F5 · Zaman ve hız', b: 15, s: 2, hedef: 'Sıralı karar ve ölçülmüş maliyet.', g: ['CUSUM/HMM; gecikme–yanlış alarm eğrisi', 'Reaktif/Markov saldırgan altında test', 'Her yöntem için ms/pencere ve bellek'], c: 'E10, E11', k: 'Biriktirme gerçekten kazandırıyor mu?' },
+    { id: 'F6', ad: 'F6 · Yazım (konferans)', b: 16, s: 4, hedef: 'Bildiri ve açık kod.', g: ['Güncel yenilik taraması (IEEE Xplore, Scopus)', 'Taslak, şekiller, tablolar', 'Kod ve veri üretecini yayınla', 'Danışman/ekip incelemesi ve gönderim'], c: 'Gönderilmiş bildiri + açık depo', k: '—' },
+    { id: 'F7', ad: 'F7 · Dergi sürümü (isteğe bağlı)', b: 19, s: 4, ek: true, hedef: 'Genişletilmiş sürüm.', g: ['Ek saldırılar (RIS tabanlı veya OTFS)', 'Genişletilmiş deneyler', 'Dergi taslağı'], c: 'Dergi gönderimi', k: '—' }
+  ];
+  var secFaz = 'P0';
+  function anahtar(f, i) { return 'plan-gorev-' + f + '-' + i; }
+  function oku(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+  function yaz(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* saklanamazsa yalnızca sayfada kalır */ } }
+  var bellek = {};
+  function bitti(f, i) { var k = anahtar(f, i); return (k in bellek) ? bellek[k] : oku(k); }
+  function yol() {
+    var g = $('#gantt'); g.innerHTML = '';
+    var bas = el('div', 'g-satir', '<span class="kucuk soluk">Faz</span><div style="display:grid;grid-template-columns:repeat(22,1fr);font-size:11px;color:#8896a5;text-align:center">' + Array.from({ length: 22 }, function (_, i) { return '<span>' + (i + 1) + '</span>'; }).join('') + '</div>'); bas.style.cursor = 'default'; g.appendChild(bas);
+    var top = 0, bit = 0;
+    FAZ.forEach(function (f) {
+      var n = f.g.filter(function (_, i) { return bitti(f.id, i); }).length; if (!f.ek) { top += f.g.length; bit += n; }
+      var s = el('div', 'g-satir' + (f.id === secFaz ? ' secili' : ''), '<span class="g-ad kucuk">' + f.ad + (n === f.g.length ? ' ✔' : '') + '</span><div class="g-iz"><div class="g-bar' + (f.ek ? ' ek' : '') + '" style="left:' + ((f.b - 1) / 22 * 100) + '%;width:' + (f.s / 22 * 100) + '%">' + n + '/' + f.g.length + '</div></div>');
+      s.onclick = function () { secFaz = f.id; yol(); }; g.appendChild(s);
+    });
+    $('#ilerBar').style.width = (top ? bit / top * 100 : 0) + '%'; $('#ilerYazi').textContent = bit + ' / ' + top + ' zorunlu görev tamamlandı';
+    var f = FAZ.filter(function (x) { return x.id === secFaz; })[0], det = $('#fazDetay');
+    det.innerHTML = '<h3 style="margin-top:0">' + f.ad + ' <span class="kucuk soluk">hafta ' + f.b + '–' + (f.b + f.s - 1) + '</span></h3><p>' + f.hedef + '</p><div id="gorevler"></div><div class="izgara g2 kucuk" style="margin-top:10px"><div><b>Çıktı:</b> ' + f.c + '</div><div><b>Karar kapısı:</b> ' + f.k + '</div></div>';
+    f.g.forEach(function (m, i) {
+      var l = el('label', 'gorev' + (bitti(f.id, i) ? ' bitti' : ''), '<input type="checkbox"' + (bitti(f.id, i) ? ' checked' : '') + '><span>' + m + '</span>');
+      l.querySelector('input').onchange = function () { bellek[anahtar(f.id, i)] = this.checked; yaz(anahtar(f.id, i), this.checked); yol(); };
+      $('#gorevler', det).appendChild(l);
+    });
+  }
+  yol();
+
+  /* ===================================================== 11-13 */
+  $('#hedefAgac').innerHTML = [
+    ['src/sinyal/        ofdm.py, kanal.py, uretec.py', 'yeni'], ['src/sinyal/        saldirilar.py (genişletilmiş)', 'gel'],
+    ['src/ozellik/       oznitelik.py (I+Q)', 'gel'], ['src/modeller/      dedektorler.py, derin_baz.py', 'yeni'],
+    ['src/modeller/      tur_siniflandirici.py', 'ayni'], ['src/protokol/      bolme.py, esik.py, metrik.py', 'yeni'],
+    ['src/zaman/         cusum.py', 'yeni'], ['experiments/       E1 … E11 yapılandırmaları', 'yeni'],
+    ['dis_veri/          açık veri okuyucuları', 'yeni'], ['gnuradio/          OFDM şeması (eski 5 şema korunur)', 'gel'],
+    ['paper/             makale taslağı ve şekiller', 'yeni'], ['docs/              raporlar', 'ayni']
+  ].map(function (r) { return '<span style="color:var(--' + r[1] + ')">■</span> ' + r[0]; }).join('\n');
+  var E = [
+    ['E1', 'Tür sınıflandırma (bilinen türler)', 'var', 'Karışıklık matrisi'], ['E2', 'Her tür sırayla saklanır', 'kısmen', 'AUROC, TPR@FPR tablosu'],
+    ['E3', 'Her aile sırayla saklanır', 'yok', 'Aile bazlı tablo'], ['E4', 'Eşik yalnız normalden; gerçekleşen yanlış alarm', 'yok', 'Eşik duyarlılık eğrisi'],
+    ['E5', 'Jammer gücü taraması (dB)', 'yok', 'TPR – J/S eğrisi'], ['E6', 'Kayıt/kanal dışı ve eşik aktarımı', 'yok', 'Çapraz ortam tablosu'],
+    ['E7', 'Dış veri / SDR', 'yok', 'Aktarım tablosu'], ['E8', 'Baz çizgi karşılaştırması', 'yok', 'Ana karşılaştırma tablosu'],
+    ['E9', 'Ablasyon: I / I+Q, pencere, öznitelik grupları', 'yok', 'Ablasyon tablosu'], ['E10', 'Hız ve bellek', 'yok', 'ms/pencere, KB'],
+    ['E11', 'Reaktif/Markov saldırgan + sıralı karar', 'yok', 'Gecikme – yanlış alarm eğrisi'],
+    ['E12', 'Aile × göz × güç: kurtarma ve ikisi de kaçırdı', 'yok', 'Ana tamamlayıcılık tablosu'], ['E13', 'Birleştirme yöntemleri, aynı toplam yanlış alarmda', 'yok', 'VEYA / skor / öznitelik kıyası'],
+    ['E14', 'Jammer konumu taraması', 'yok', 'Kapsama haritası'], ['E15', 'Sahte hedef ve hız aldatma: sınırın ölçümü', 'yok', 'Yakalama – yanlış alarm']
+  ];
+  $('#deneyTablo').innerHTML = '<tr><th>Deney</th><th>Ne sorulacak</th><th>Bugün</th><th>Makaledeki çıktı</th></tr>' + E.map(function (r) {
+    var d = r[2] === 'var' ? 'ayni' : r[2] === 'kısmen' ? 'gel' : 'yeni';
+    return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td><span class="etiket d-' + d + '">' + r[2] + '</span></td><td>' + r[3] + '</td></tr>';
+  }).join('');
+  var R = [
+    ['Birleştirme basit bir VEYA\'ya iner', 'P0\'da ölçülür; öyleyse katkıyı tamamlayıcılık ölçümüne kaydır ya da yön değiştir.'],
+    ['Sahte hedef iki gözde de ayırt edilemez (tek anten)', 'Bu bir sınır olarak dürüstçe raporlanır; zamansal tutarlılık denenir; çok anten gelecek iş.'],
+    ['Secure-ISAC yayına dönüşür', 'Depoyu düzenli kontrol et, atıf yap, farkı net tut; gönderimden önce taramayı yinele.'],
+    ['Güç asimetrisi: algılama tarafı çok daha kırılgan, tek göz baskın çıkar', 'Güçleri konumdan tutarlı hesapla; baskınlığı bir bulgu olarak raporla.'],
+    ['Literatürde benzer çalışma çıkması (Hong 2023, Chong 2026, "Holding the Line" okunamadı)', 'Başlamadan bu üçünü oku; katkıyı protokol + katalog + doğrulamaya dayandır; yazımdan önce taramayı tazele.'],
+    ['OFDM\'e geçince başarı düşer', 'Beklenen ve değerli bir bulgu: hangi saldırıda, hangi güçte düştüğünü raporla.'],
+    ['Yeni yöntem baz çizgileri geçemez', 'Makale "kıyas ve protokol" makalesi olur; yine yayınlanabilir bir türdür.'],
+    ['Donanım yok', 'Açık veriyle dış doğrulama; sim-to-real iddiasını sınırlı tut.'],
+    ['Açık I/Q verisi az (Alhazbi yalnız ton ve Gauss)', 'Kapsamı o türlerle sınırlı raporla; diğerleri için simülasyon olduğunu açıkça yaz.'],
+    ['"NR değil, 6G neresi?" sorusu', '"6G-yönelimli, NR-benzeri" de; ızgaraya hizalı saldırıların gerekçesini ve sınırlarını açıkça yaz.'],
+    ['Süre uzar', 'F4b ve F7 isteğe bağlı; asgari makale F0–F3 + F4 (açık veri).']
+  ];
+  $('#riskTablo').innerHTML = '<tr><th>Risk</th><th>Planımız</th></tr>' + R.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+
+  /* ===================================================== gezinme */
+  var linkler = $$('nav.yan a'), io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) linkler.forEach(function (a) { a.classList.toggle('aktif', a.getAttribute('href') === '#' + e.target.id); }); }); }, { rootMargin: '-25% 0px -65% 0px' });
+  $$('main section').forEach(function (s) { io.observe(s); });
+  var zaman = null; addEventListener('resize', function () { clearTimeout(zaman); zaman = setTimeout(function () { RENDER.forEach(function (f) { f(); }); }, 120); });
+  $$('details').forEach(function (d) { d.addEventListener('toggle', function () { RENDER.forEach(function (f) { f(); }); }); });
+})();
+
+</script>
+<script>
+/* "İki göz" demosu. ISAC (isac_core.js) ve plan.js sonrasında yüklenir. */
+(function () {
+  'use strict';
+  var I = window.ISAC;
+  function $(s) { return document.querySelector(s); }
+  var TUR = [
+    ['yok', 'Saldırı yok', 'Yalnız hedefler, sabit yansıtıcılar ve gürültü.'],
+    ['barrage', 'Geniş bant gürültü', 'Her yere gürültü: hangi alıcıya ulaşırsa onun gözünde belirgin.'],
+    ['pilot', 'Pilot-farkında', 'Yalnız pilot kaynaklarını bozar: haberleşme çöker, algılamada neredeyse iz bırakmaz.'],
+    ['reaktif', 'Reaktif', 'Trafik gördükten bir sembol sonra saldırır.'],
+    ['ton', 'Tek ton', 'Algılama haritasında veri sembolleri rastgele olduğu için çizgi değil, gürültü tabanı artışı olarak görünür.'],
+    ['supurme', 'Süpürme', 'Frekansı sürekli değişen dar bantlı saldırı.'],
+    ['sahte', 'Sahte hedef (kopya)', 'Gerçek yankıyla aynı yapıda gecikmiş kopya: algılama ONU HEDEF SANAR; haberleşme bir yansıma daha sanar.'],
+    ['doppler', 'Hız aldatma', 'Gerçek bir hedefin yanında farklı hızda sahte bir iz üretir.']
+  ];
+  var tur = 'sahte', tohum = 4, esik = null;
+  function kur(cv) {
+    var w = cv.clientWidth; if (!w) return null;
+    var h = parseFloat(cv.style.height) || cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); return { c: c, w: w, h: h };
+  }
+  function yazi(c, t, x, y, boy, renk, hiza) { c.font = (boy || 11) + 'px system-ui,Segoe UI,Arial'; c.fillStyle = renk; c.textAlign = hiza || 'left'; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+  function renk(t) {
+    t = Math.max(0, Math.min(1, t)); var d = [[12, 20, 45], [31, 80, 150], [40, 160, 150], [235, 205, 80], [255, 245, 200]], i = Math.min(3, Math.floor(t * 4)), u = t * 4 - i;
+    return [0, 1, 2].map(function (j) { return Math.round(d[i][j] + (d[i + 1][j] - d[i][j]) * u); });
+  }
+  function ayar(seed) { return { seed: seed, gNB: $('#iGnb').checked, UE: $('#iUe').checked, jsAlg: +$('#iJsA').value, jsHab: +$('#iJsH').value }; }
+
+  var HB = 18; /* gösterilen hız kutusu yarı genişliği */
+  function haritaCiz(f) {
+    var k = kur($('#rdCv')); if (!k) return; var c = k.c, w = k.w, h = k.h, pl = 46, pb = 26, pw = w - pl - 6, ph = h - pb - 6;
+    var nx = f.NR, ny = HB * 2 + 1, off = document.createElement('canvas'); off.width = nx; off.height = ny;
+    var oc = off.getContext('2d'), img = oc.createImageData(nx, ny), mid = f.M / 2, lo = esik ? esik.taban - 6 : f.taban - 6;
+    for (var x = 0; x < nx; x++) for (var y = 0; y < ny; y++) {
+      var col = renk((f.harita[x][mid + HB - y] - lo) / 52), p = (y * nx + x) * 4; img.data[p] = col[0]; img.data[p + 1] = col[1]; img.data[p + 2] = col[2]; img.data[p + 3] = 255;
+    }
+    oc.putImageData(img, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(off, pl, 6, pw, ph);
+    function X(R) { return pl + (R / f.DR + 0.5) / nx * pw; } function Y(v) { return 6 + (HB - v / f.DV + 0.5) / ny * ph; }
+    f.hedefler.forEach(function (t) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(X(t.R), Y(t.v), 8, 0, 6.3); c.stroke(); });
+    if ($('#iGnb').checked) f.sahteler.forEach(function (t) { c.strokeStyle = '#ff4d4d'; c.setLineDash([3, 3]); c.lineWidth = 2.5; c.beginPath(); c.arc(X(t.R), Y(t.v), 10, 0, 6.3); c.stroke(); c.setLineDash([]); });
+    c.lineWidth = 1;
+    [0, 50, 100, 150, 200].forEach(function (r) { yazi(c, r + ' m', X(r), h - 15, 10, '#6b7a8a', 'center'); });
+    [-60, 0, 60].forEach(function (v) { yazi(c, (v > 0 ? '+' : '') + v, pl - 5, Y(v), 10, '#6b7a8a', 'right'); });
+    yazi(c, 'mesafe →', pl + pw / 2, h - 4, 10, '#6b7a8a', 'center'); yazi(c, 'hız (m/s)', 2, 12, 10, '#6b7a8a');
+  }
+  function takimCiz(f) {
+    var k = kur($('#hbCv')); if (!k) return; var c = k.c, w = k.w, h = k.h, s = Math.min(w, h) / 3.0;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e6ebf1'; c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
+    c.fillStyle = 'rgba(31,95,168,.5)'; f.takim.forEach(function (p) { c.beginPath(); c.arc(w / 2 + Math.max(-1.45, Math.min(1.45, p[0])) * s, h / 2 - Math.max(-1.45, Math.min(1.45, p[1])) * s, 1.8, 0, 6.3); c.fill(); });
+  }
+  function goz(ad, nedenler, ulasti) {
+    var gordu = nedenler.length > 0;
+    return '<div style="border:2px solid ' + (gordu ? '#c0392b' : '#b9c3cf') + ';border-radius:10px;padding:10px 12px;background:' + (gordu ? '#fdecea' : '#f5f7fa') + '"><b>' + ad + '</b><div style="font-size:1.15rem;font-weight:800;color:' + (gordu ? '#c0392b' : '#5b6b7c') + '">' + (gordu ? 'ALARM' : 'sessiz') + '</div><div class="kucuk">' + (gordu ? nedenler.join(', ') : 'normalden ayırt edilemiyor') + (ulasti ? '' : '<br><span class="soluk">(jammer bu alıcıya ulaşmıyor)</span>') + '</div></div>';
+  }
+  function ciz() {
+    if (!esik) return;
+    $('#iJsAD').textContent = $('#iJsA').value + ' dB'; $('#iJsHD').textContent = $('#iJsH').value + ' dB';
+    var f = I.cerceve(tur, ayar(tohum)), d = I.karar(f, esik);
+    haritaCiz(f); takimCiz(f);
+    var herhangi = d.alg.length || d.hab.length;
+    $('#iKarar').innerHTML = goz('Algılama gözü', d.alg, $('#iGnb').checked || tur === 'yok') + goz('Haberleşme gözü', d.hab, $('#iUe').checked || tur === 'yok') +
+      '<div style="border:2px solid ' + (herhangi ? '#c0392b' : '#b9c3cf') + ';border-radius:10px;padding:10px 12px;background:#fff"><b>Birleşik (biri yeterse)</b><div style="font-size:1.15rem;font-weight:800;color:' + (herhangi ? '#c0392b' : (tur === 'yok' ? '#2E7D54' : '#a12b20')) + '">' + (herhangi ? 'ALARM' : (tur === 'yok' ? 'sessiz (doğru)' : 'İKİSİ DE KAÇIRDI')) + '</div></div>';
+    $('#iAlt').innerHTML = 'Hata vektörü (EVM): %' + f.evm.toFixed(1).replace('.', ',') + ' · algılanan tepe sayısı: ' + f.tepeSayisi + ' · gerçek hedef: ' + f.hedefler.length + ' (beyaz halka)' + (f.sahteler.length && $('#iGnb').checked ? ' · sahte: kırmızı halka' : '');
+    $('#iAciklama').innerHTML = '<b>' + TUR.filter(function (t) { return t[0] === tur; })[0][1] + ':</b> ' + TUR.filter(function (t) { return t[0] === tur; })[0][2];
+    $('#iSayim').innerHTML = '';
+  }
+  function say() {
+    if (!esik) return; $('#iSayim').innerHTML = '<span class="soluk">hesaplanıyor…</span>';
+    setTimeout(function () {
+      var n = 60, a = 0, h = 0, v = 0;
+      for (var k = 0; k < n; k++) { var d = I.karar(I.cerceve(tur, ayar(900 + k)), esik); if (d.alg.length) a++; if (d.hab.length) h++; if (d.alg.length || d.hab.length) v++; }
+      function y(x) { return '%' + Math.round(x / n * 100); }
+      $('#iSayim').innerHTML = '<b>60 farklı sahnede alarm oranı:</b> algılama ' + y(a) + ' · haberleşme ' + y(h) + ' · birleşik ' + y(v) + (tur === 'yok' ? ' <span class="soluk">(saldırı yok: bunlar yanlış alarm)</span>' : ' · <b style="color:#a12b20">ikisi de kaçırdı ' + y(n - v) + '</b>');
+    }, 30);
+  }
+  var kap = $('#iTur');
+  TUR.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sekme' + (t[0] === tur ? ' secili' : ''); b.textContent = t[1];
+    b.onclick = function () { Array.prototype.forEach.call(kap.children, function (x) { x.classList.remove('secili'); }); b.classList.add('secili'); tur = t[0]; ciz(); };
+    kap.appendChild(b);
+  });
+  ['iGnb', 'iUe'].forEach(function (id) { $('#' + id).onchange = ciz; });
+  ['iJsA', 'iJsH'].forEach(function (id) { $('#' + id).oninput = ciz; });
+  $('#iYeni').onclick = function () { tohum++; ciz(); }; $('#iSay').onclick = say;
+  var basladi = false;
+  function basla() { if (basladi) return; basladi = true; $('#iKarar').innerHTML = '<span class="soluk">Eşikler yalnız normal sahnelerden hesaplanıyor…</span>'; setTimeout(function () { esik = I.kalibre(40); ciz(); }, 60); }
+  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { basla(); io.disconnect(); } }); }, { rootMargin: '600px' }); io.observe($('#iki-goz')); } else basla();
+  var z = null; window.addEventListener('resize', function () { clearTimeout(z); z = setTimeout(ciz, 150); });
+})();
+
+</script>
+<script>
+/* Kalibrasyon demosu: öğretici, Gauss skorlu oyuncak model. Gerçek veri değildir. */
+(function (kok) {
+  'use strict';
+  function ureteç(t) { return function () { t |= 0; t = t + 0x6D2B79F5 | 0; var x = Math.imul(t ^ t >>> 15, 1 | t); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  function phi(x) { /* standart normal dağılım fonksiyonu */
+    var t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2);
+    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return x > 0 ? 1 - p : p;
+  }
+  /* n: kalibrasyon penceresi, rho: ardışık pencere bağımlılığı, kir: kalibrasyondaki jammer'lı oran,
+     alfa: hedef yanlış alarm, kayma: saldırının skoru kaç sigma artırdığı */
+  function dene(n, rho, kir, alfa, kayma, tekrar, tohum) {
+    var R = ureteç(tohum || 7), yedek = null;
+    function z() { if (yedek !== null) { var y = yedek; yedek = null; return y; } var u = 1 - R(), v = R(), r = Math.sqrt(-2 * Math.log(u)); yedek = r * Math.sin(6.283185307 * v); return r * Math.cos(6.283185307 * v); }
+    var k = Math.ceil((n + 1) * (1 - alfa)), fa = [], yak = [], s = new Float64Array(n), kok1 = Math.sqrt(1 - rho * rho);
+    /* kirlenme ardışık bir blok olarak gelir (jammer bir süre açık kalır) */
+    var kn = Math.round(n * kir);
+    for (var t = 0; t < tekrar; t++) {
+      var x = z(), bas = Math.floor(R() * Math.max(1, n - kn + 1));
+      for (var i = 0; i < n; i++) { x = rho * x + kok1 * z(); s[i] = x + (i >= bas && i < bas + kn ? kayma : 0); }
+      var esik = Infinity;
+      if (k <= n) { var sirali = Float64Array.from(s); sirali.sort(); esik = sirali[k - 1]; }
+      fa.push(esik === Infinity ? 0 : 1 - phi(esik));
+      yak.push(esik === Infinity ? 0 : 1 - phi(esik - kayma));
+    }
+    function ortanca(a) { var b = a.slice().sort(function (p, q) { return p - q; }); return b[Math.floor(b.length / 2)]; }
+    return {
+      fa: fa, ortancaFA: ortanca(fa), ortFA: fa.reduce(function (a, b) { return a + b; }, 0) / tekrar,
+      asan: fa.filter(function (v) { return v > 2 * alfa; }).length / tekrar, yakalama: ortanca(yak), esikYok: k > n
+    };
+  }
+  function tasinan(fark, alfa) { /* eski sahada seçilen eşik, skorları 'fark' sigma kaymış yeni sahada */
+    var a = 0, b = 6; for (var i = 0; i < 60; i++) { var m = (a + b) / 2; if (1 - phi(m) > alfa) a = m; else b = m; }
+    return 1 - phi(a - fark);
+  }
+  var KAL = { dene: dene, tasinan: tasinan };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = KAL; return; }
+  kok.KAL = KAL;
+
+  function $(s) { return document.querySelector(s); }
+  if (!$('#kHist')) return;
+  function yuzde(v, h) { return '%' + (v * 100).toFixed(h === undefined ? 1 : h).replace('.', ','); }
+  function ciz() {
+    var n = +$('#kN').value, rho = +$('#kRho').value, kir = +$('#kKir').value / 100, alfa = +$('#kAlfa').value, fark = +$('#kFark').value;
+    $('#kFarkD').textContent = (fark > 0 ? '+' : '') + String(fark).replace('.', ',') + ' σ';
+    $('#kKirD').textContent = '%' + Math.round(kir * 100);
+    var r = dene(n, rho, kir, alfa, 3, 400, 11), tas = tasinan(fark, alfa);
+    var cv = $('#kHist'), w = cv.clientWidth, h = 190; if (!w) return;
+    var dpr = window.devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    var ust = alfa * 5, B = 40, say = new Array(B).fill(0);
+    r.fa.forEach(function (v) { say[Math.min(B - 1, Math.floor(v / ust * B))]++; });
+    var enb = Math.max.apply(null, say), pw = w - 20, ph = h - 40;
+    say.forEach(function (v, i) { c.fillStyle = (i + 0.5) / B * ust > 2 * alfa ? '#c0392b' : '#1f5fa8'; var y = v / enb * ph; c.fillRect(10 + i * pw / B + 1, 14 + ph - y, pw / B - 2, y); });
+    c.strokeStyle = '#2E7D54'; c.lineWidth = 2; c.setLineDash([5, 4]); var xa = 10 + alfa / ust * pw; c.beginPath(); c.moveTo(xa, 6); c.lineTo(xa, 14 + ph); c.stroke(); c.setLineDash([]);
+    c.font = '11px system-ui'; c.fillStyle = '#2E7D54'; c.fillText('hedef ' + yuzde(alfa, 0), xa + 4, 12);
+    c.fillStyle = '#6b7a8a'; c.textAlign = 'center';
+    [0, 1, 2, 3, 4, 5].forEach(function (i) { c.fillText(yuzde(alfa * i, 0) + (i === 5 ? '+' : ''), 10 + pw * i / 5 + (i === 0 ? 10 : i === 5 ? -14 : 0), h - 14); });
+    c.fillText('gerçekleşen yanlış alarm (400 ayrı kalibrasyon denemesi)', w / 2, h - 2); c.textAlign = 'left';
+    function kutu(baslik, deger, alt, kotu) { return '<div style="border:2px solid ' + (kotu ? '#c0392b' : '#b9c3cf') + ';background:' + (kotu ? '#fdecea' : '#fff') + ';border-radius:10px;padding:9px 12px"><span class="kucuk">' + baslik + '</span><div style="font-size:1.35rem;font-weight:800">' + deger + '</div><span class="kucuk soluk">' + alt + '</span></div>'; }
+    $('#kSonuc').innerHTML =
+      kutu('Eski sahanın eşiğini taşırsak', yuzde(tas), 'yanlış alarm (hedef ' + yuzde(alfa, 0) + ')', tas > 2 * alfa || tas < alfa / 5) +
+      kutu('Yeni sahada kalibre edersek', r.esikYok ? 'eşik yok' : yuzde(r.ortancaFA), r.esikYok ? 'bu hedef için örnek yetmiyor: hiç alarm veremez' : 'ortanca yanlış alarm', r.esikYok || r.ortancaFA > 2 * alfa) +
+      kutu('Kötü şans riski', yuzde(r.asan, 0), 'denemede yanlış alarm hedefin 2 katını aşıyor', r.asan > 0.1) +
+      kutu('Saldırıyı yakalama', yuzde(r.yakalama, 0), 'güçlü saldırı (+3 σ) için ortanca', r.yakalama < 0.5);
+    $('#kEtkin').innerHTML = rho > 0 ? '<b>' + n + ' pencere</b> topladınız ama ardışık pencereler birbirine benzediği için çok daha az bilgi taşıyor: asıl sayılması gereken pencere değil, <b>kayıt süresi ve çeşitliliği</b>.' : 'Pencereler bağımsız varsayıldı (gerçek kayıtlarda genellikle değildir).';
+  }
+  ['kN', 'kRho', 'kAlfa'].forEach(function (id) { $('#' + id).onchange = ciz; });
+  ['kKir', 'kFark'].forEach(function (id) { $('#' + id).oninput = ciz; });
+  var z = null; window.addEventListener('resize', function () { clearTimeout(z); z = setTimeout(ciz, 150); });
+  ciz();
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+</body>
+</html>
