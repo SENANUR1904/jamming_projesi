@@ -24,3 +24,5 @@ scripts/rapor_verisi/cikti/
 docs/literatur/**/*.pdf
 scripts/gelistirme/cikti/
 scripts/makale_kapi/cikti/
+scripts/isac6g/cikti/
+scripts/rapor_pdf/cikti/
