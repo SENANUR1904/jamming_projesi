@@ -135,6 +135,73 @@ def veri():
     return banka, ogrenen, mah, fa, rf, noktalar
 
 
+YZ_SIRA = ["test", "genis_bant", "kismi_bant", "darbeli", "ton", "menzil_seridi", "doppler_seridi"]
+YZ_AD = {"test": "Saldırı yok", "genis_bant": "Geniş bant", "kismi_bant": "Kısmi bant", "darbeli": "Darbeli", "ton": "Ton",
+         "menzil_seridi": "Menzil şeridi", "doppler_seridi": "Doppler şeridi"}
+
+
+def yz_veri():
+    """Yapay zekâ deneyleri: (ilk pilot tablosu, ikinci deney tablosu). Girdi: scripts/isac6g_yz/cikti/*.json"""
+    c = KOK / "scripts" / "isac6g_yz" / "cikti"
+    oku = lambda ad: json.load(open(c / ad, encoding="utf8"))
+    ag = pd.DataFrame(oku("pilot.json")["tespit"])
+    ag = ag[ag.det == "ag"].groupby("kosul")[["yt", "pd"]].mean()
+    bz = pd.DataFrame(oku("beyazlatma.json"))
+    bz = bz[bz.det == "beyaz_cfar"].groupby("kosul")[["yt", "pd"]].mean()
+    ilk = pd.DataFrame({"ag_yt": ag.yt, "bz_yt": bz.yt, "ag_pd": ag["pd"], "bz_pd": bz["pd"]}).reindex(YZ_SIRA)
+    iki = pd.DataFrame([s for i in [1, 2, 3] for s in oku(f"ikinci_{i}.json")])
+    guclu = pd.DataFrame(oku("guclu_klasik.json"))
+    es = pd.concat([iki, guclu]).groupby(["kosul", "det"]).pd_esit_yt.mean().unstack().reindex(YZ_SIRA)
+    son = pd.DataFrame({"ilk_klasik": es[["cfar_genel", "cfar_satir_sutun"]].max(axis=1),
+                        "guclu": es[list(guclu.det.unique())].max(axis=1),
+                        "ag": es[["ag_genel", "ag_satir_sutun"]].max(axis=1)})
+    return ilk, son
+
+
+def yz_bolumu():
+    ilk, son = yz_veri()
+    fark = 100 * (son.ag - son.guclu)
+    ilk_tablo = tablo(["Koşul", "Yanlış tespit / harita: ağ", "beyazlatma + CFAR", "Yakalama: ağ", "beyazlatma + CFAR"],
+                      [[YZ_AD[k], ondalik(r.ag_yt), ondalik(r.bz_yt), yuzde(r.ag_pd), yuzde(r.bz_pd)] for k, r in ilk.iterrows()],
+                      "say", [24, 22, 20, 16, 18])
+    son_tablo = tablo(["Koşul", "İlk klasik", "Güçlendirilmiş klasik", "Yapay zekâ", "Ağ - güçlendirilmiş (puan)"],
+                      [[YZ_AD[k], yuzde(r.ilk_klasik), yuzde(r.guclu), yuzde(r.ag), ondalik(fark[k], 1)] for k, r in son.iterrows()],
+                      "say", [24, 16, 22, 16, 22])
+    sekil = cubuk([YZ_AD[k].replace(" ", "\n", 1) for k in YZ_SIRA],
+                  [("İlk klasik", SOLUK, list(son.ilk_klasik)), ("Güçlendirilmiş klasik", MAVI, list(son.guclu)),
+                   ("Yapay zekâ", TURUNCU, list(son.ag))])
+    return f"""
+<h2>7. Deney hattı IV: jamming altında yapay zekâlı hedef tespiti</h2>
+<p><b>Soru.</b> ISAC baz istasyonunun menzil-Doppler haritasında hedef arayan bir sinir ağı, eğitimde hiç görmediği jamming
+altında klasik dedektörlerden (CFAR) daha mı iyidir? Genel fikir radarda yapılmıştır [19]-[21]; dar OFDM-ISAC biçimini
+aramalarımızda bulamadık. Benzetim Tablo 5'teki algılama sahnesidir; hedefler zayıf seçildi (eleman başına -40 ile -22 dB).
+Jammer aileleri: geniş bant, kısmi bant, darbeli, ton ve iki yapılı tekrarlayıcı (menzil ve Doppler şeridi). Ağlar yalnız
+jamming'siz sahnelerle eğitildi; eşik yine yalnız normal veriden, harita başına 0,1 yanlış tespit. Her deney 3 tohum.</p>
+
+<h3>7.1 İlk pilot: eksik klasik taban çizgisi</h3>
+<p>Küçük bir evrişimli ağ, jamming altında yanlış alarm kontrolünü kaybetti; ama karşılaştırdığımız CFAR da kaybediyordu.
+Nedeni klasik tarafta en temel çarenin, antenler arası uzamsal beyazlatmanın, olmamasıydı. Eklenince öğrenme içermeyen yöntem
+düz jammer'larda ağı açık farkla geçti.</p>
+{ilk_tablo}
+<div class="tb">Tablo 8. İlk pilot. Beyazlatma sonradan eklendi; şeritli jammer'da iki yöntem de başarısız.</div>
+
+<h3>7.2 İkinci deney: aynı ön işlem, daha güçlü ağ</h3>
+<p>Adil olması için iki öğrenmesiz ön işlemin (genel beyazlatma; satır ve sütun boyunca ayrı beyazlatma) her biri hem CFAR'a hem
+daha büyük bir ağa (5 evrişim katmanı, 32 kanal) verildi. Ölçütler önceden yazıldı. İlk sonuç ağın lehineydi: altı jamming
+ailesinin altısında 6-13 puan. Bunu bulgu saymadan klasik tarafa baktık: CFAR tek hücreye bakıyordu, oysa hedefin enerjisi komşu
+hücrelere yayılır. Komşu hücreleri toplayan ve haritayı sık örnekleyen öğrenmesiz dedektörler <b>sonradan</b> eklenince fark
+büyük ölçüde kapandı.</p>
+<figure>{lejant([("İlk klasik", SOLUK), ("Güçlendirilmiş klasik", MAVI), ("Yapay zekâ", TURUNCU)])}{sekil}
+<figcaption>Şekil 5. Eşit yanlış tespitte hedef yakalama (%). Her sütunda ilgili seçeneklerin en iyisi.</figcaption></figure>
+{son_tablo}
+<div class="tb">Tablo 9. İkinci deney (3 tohum ortalaması).</div>
+<p><b>Sonuç.</b> Ağın güçlendirilmiş klasik yönteme üstünlüğü küçüktür ({ondalik(fark.min(), 1)} ile {ondalik(fark.max(), 1)} puan).
+Küçük olsa da çoğunlukla tohumlar arasında aynı yöndedir. Klasik tarafı ayrıca ayarlamadık; daha iyi bir klasik dedektör farkı
+daha da azaltabilir. Yan gözlem: satır-sütun beyazlatma, şeritli jammer'da klasik yöntemin yanlış tespitini harita başına
+7-9'dan 0,1'e indirdi. Koşu sırasında bir ağın eğitimi çöktü; yalnız o ağ farklı başlangıçla yeniden eğitildi.</p>
+"""
+
+
 STIL = """
 @page { size: A4; margin: 17mm 16mm 18mm 16mm;
   @bottom-center { content: counter(page); font: 9pt 'Segoe UI', sans-serif; color: #777; } }
@@ -191,16 +258,16 @@ def govde():
 
     return f"""
 <h1>6G'ye Doğru Fiziksel Katman Jamming Tespiti:<br>Literatür, Deneyler ve Açık Sorular</h1>
-<div class="alt">Araştırma durum raporu, görüş almak için &nbsp;·&nbsp; 30 Kasım 2026<br>
+<div class="alt">Araştırma durum raporu, görüş almak için &nbsp;·&nbsp; 1 Aralık 2026<br>
 Hazırlayan: Nurhat Baydağ &nbsp;·&nbsp; Başlangıç projesi: Senanur Çolayır (Bingöl Üniversitesi)<br>
 Literatür taraması, benzetimler, analiz ve metin bir yapay zekâ asistanı (Claude) yardımıyla hazırlandı.
 Bu bir dergiye gönderilmiş makale değildir; atıf yapmadan önce sayılar ve kaynaklar doğrulanmalıdır.</div>
 
 <div class="ozet">
 <p><b>Özet.</b> Amacımız, GNU Radio ile yapılmış bir jamming tespiti ders projesinden güçlü bir 6G makalesine giden bir yol
-bulmaktı. Literatürü taradık ve üç ana deney hattı kurduk: (i) gerçek uydu bağlantısı (Iridium) verisinde alarm eşiğinin zamana ve
+bulmaktı. Literatürü taradık ve dört ana deney hattı kurduk: (i) gerçek uydu bağlantısı (Iridium) verisinde alarm eşiğinin zamana ve
 ortama dayanıklılığı, (ii) 6G'nin bütünleşik algılama ve haberleşme (ISAC) senaryosunda daha önce görülmemiş saldırıların
-yakalanması, (iii) bu sırada görünen bir etkinin çürütülmesi denemesi. Yayımlanmış bir çalışmanın dedektörünü yüksek uyumla
+yakalanması, (iii) bu sırada görünen bir etkinin çürütülmesi denemesi, (iv) jamming altında yapay zekâ ile hedef tespiti. Yayımlanmış bir çalışmanın dedektörünü yüksek uyumla
 yeniden kurabildik (ortalama AUC farkı {ondalik(sum(fark) / len(fark), 3)}). Ancak <b>güçlü bir makaleyi taşıyacak yeni bir yöntem
 ya da bulgu elde edemedik</b>: umut veren iddialar ya daha önce çalışılmıştı ya da sınamada tutmadı. Bu belge neyi denediğimizi,
 neyin neden elendiğini ve nerede yardıma ihtiyacımız olduğunu anlatır.</p>
@@ -215,7 +282,7 @@ neyin neden elendiğini ve nerede yardıma ihtiyacımız olduğunu anlatır.</p>
 <li>Gerçek ölçüm için SDR ya da laboratuvar erişimi bulmanın bir yolu var mı?</li>
 <li>Bu konuda bize yol gösterebilecek bir hoca ya da grup önerebilir misin?</li>
 </ol>
-<div class="tb" style="margin:0">Vaktin azsa: Özet, Tablo 6 ve Bölüm 7 yeterli.</div>
+<div class="tb" style="margin:0">Vaktin azsa: Özet, Şekil 5 ve Bölüm 8 yeterli.</div>
 </div>
 
 <h2>1. Giriş ve bağlam</h2>
@@ -359,7 +426,8 @@ iki tarafı vuranlar var).</p>
 görülmemiş bir saldırıyı gizleyebilir; kaynakları ayrı tutmak bunu önler. Çok kipli öğrenmede bir kipin baskın gelmesine benzer;
 bu ilişkiyi ayrıca taramadık.</p>
 
-<h2>7. Tartışma: neden hâlâ güçlü bir makalemiz yok</h2>
+{yz_bolumu()}
+<h2>8. Tartışma: neden hâlâ güçlü bir makalemiz yok</h2>
 {tablo(["Denenen yön", "Neden bırakıldı"], [
     ["Sahte hedefe karşı iz tutarlılığı / ikinci baz istasyonu", "Daha önce çalışılmış [12]-[14]"],
     ["Gizlice boş bırakılan alt taşıyıcılarla tespit", "Temel fikir 2021'de yayımlanmış [16]"],
@@ -368,25 +436,28 @@ bu ilişkiyi ayrıca taramadık.</p>
     ["Yeni sahada eşiği yeniden kalibre etmek", "Basit dedektörlerde umut verdi; sadık dedektörle iddialar tutmadı"],
     ["ISAC'ta iki görünümü birleştirmek", "Küçük modelde tek görünümü geçemedi"],
     ["ISAC'ta görülmemiş saldırı için öğrenen yöntem", "Klasik testler zaten güçlü; ölçüt sağlanmadı"],
-    ["Görünüm birleştirmenin saldırıyı gizlemesi", "Tek yönlü ve basit çaresi var"]], genislik=[48, 52])}
-<div class="tb">Tablo 8. Elenen yönler.</div>
+    ["Görünüm birleştirmenin saldırıyı gizlemesi", "Tek yönlü ve basit çaresi var"],
+    ["Jamming altında yapay zekâlı hedef tespiti", "Güçlendirilmiş klasik yönteme üstünlük küçük (Tablo 9)"]], genislik=[48, 52])}
+<div class="tb">Tablo 10. Elenen yönler.</div>
 <p>Eksik olan dört şey görüyoruz: (1) alanı bilen birinin işaret edeceği <b>açık ve önemli bir problem</b>; (2) <b>yeni bir yöntem
 ya da kuramsal sonuç</b>; (3) <b>güçlü doğrulama</b> (standart kanal modeli, ciddi kıyaslar, mümkünse kendi ölçümü); (4) bunlar
 için <b>zaman</b>.</p>
 
-<h2>8. Olası yollar (hiçbiri sınanmadı)</h2>
+<h2>9. Olası yollar (hiçbiri sınanmadı)</h2>
 {tablo(["Yol", "Gerekenler", "Beklenti ve risk"], [
-    ["Mütevazı bir 6G ISAC karşılaştırma bildirisi: hangi görünüm neyi görüyor; birleştirme uyarısı",
+    ["Mütevazı bir 6G ISAC karşılaştırma bildirisi: jamming altında öğrenme ne katıyor (Bölüm 7)",
      "Sionna ile standart kanalda tekrar; gözlemler için ayrı tarama; danışman okuması", "En gerçekçi; güçlü dergi değil; sonuçlar tekrarda değişebilir"],
     ["Benzetimden gerçeğe: SDR ile ölçülen ISAC ya da jamming verisinde açık-küme tespit",
      "En az bir verici ve bir alıcı SDR; yasal ve güvenli (tercihen kablolu) düzenek", "Taramamıza göre yeniliği daha yüksek; donanımımız yok"],
     ["Sahte hedefe karşı çok istasyonlu tespit, senkron ve konum hatası altında",
      "Okuyamadığımız yakın çalışmaların [13] incelenmesi", "Kısmen belirsiz; çakışma riski yüksek"],
     ["Kayma altında jamming tespitinin kuramsal sınırı", "İstatistiksel tespit kuramı bilgisi", "Yüksek risk; güçlü matematik ister"],
+    ["İşbirlikli ISAC'ta ele geçirilmiş bir istasyonun sahte raporu",
+     "Daha derin tarama ve güçlü klasik taban çizgisi", "Yakın çalışmalar var; örtüşme riski yüksek"],
     ["Danışmanın üzerinde çalıştığı açık problem", "Bir hoca ya da grup", "Güçlü makale için en makul başlangıç"]], genislik=[40, 31, 29])}
-<div class="tb">Tablo 9. Yenilik ve zorluk yargıları sınırlı taramalara dayanır.</div>
+<div class="tb">Tablo 11. Yenilik ve zorluk yargıları sınırlı taramalara dayanır.</div>
 
-<h2>9. Sınırlılıklar</h2>
+<h2>10. Sınırlılıklar</h2>
 <ul>
 <li>Taramalar sistematik değildir; IEEE Xplore ve Scopus taranmadı, bazı kaynaklar yalnız özet ya da künye düzeyinde görüldü.</li>
 <li>Gerçek veri tek bir veri setinden ve tek bir uydu sisteminden gelir; 6G ile bağı yalnız karasal olmayan ağlar üzerinden dolaylıdır.</li>
@@ -415,6 +486,9 @@ için <b>zaman</b>.</p>
 <li>L. Chiarello, P. Baracca, K. Upadhya, S. R. Khosravirad, T. Wild, "Jamming Detection With Subcarrier Blanking for 5G and Beyond in Industry 4.0 Scenarios", IEEE PIMRC 2021. <a href="https://arxiv.org/abs/2106.07970">arXiv:2106.07970</a> (Ö)</li>
 <li>A. Hossary, L. Crosara, S. Tomasin, "Jamming Detection in Cell-Free MIMO with Dynamic Graphs", 2025. <a href="https://arxiv.org/abs/2601.06075">arXiv:2601.06075</a> (Ö)</li>
 <li>R. Tandra, A. Sahai, "SNR Walls for Signal Detection", IEEE J. Sel. Topics Signal Process., 2008. <a href="https://people.eecs.berkeley.edu/~sahai/Papers/jstsp_final_sub.pdf">yazar nüshası</a> (Ö)</li>
+<li>Chen, Liu, "TSMF-Det", Sensors 26(20):6419, 2026. <a href="https://www.mdpi.com/1424-8220/26/20/6419">mdpi.com</a> (Ö)</li>
+<li>Zhao vd., "JointHRRP-Net", 2026. <a href="https://arxiv.org/abs/2605.22857">arXiv:2605.22857</a> (Ö)</li>
+<li>Y. A. Rouzoumka vd., "Out-of-Distribution Radar Detection with Complex VAEs: Theory, Whitening, and ANMF Fusion", 2026. <a href="https://arxiv.org/abs/2601.18677">arXiv:2601.18677</a></li>
 </ol>
 
 <h2>Ek: kod ve dosyalar</h2>
@@ -423,7 +497,8 @@ için <b>zaman</b>.</p>
     ["<code>gnuradio/</code>, <code>notebooks/</code>", "Başlangıç projesi"],
     ["<code>docs/literatur/</code>", "Taramalar ve inceleme notları"],
     ["<code>scripts/makale_kapi/</code>, <code>docs/kapi_testi_sonuclari.md</code>", "Iridium deneyleri ve yeniden kurulum"],
-    ["<code>scripts/isac6g/</code>", "ISAC benzetimi, ölçütler ve sonuçlar"]], genislik=[46, 54])}
+    ["<code>scripts/isac6g/</code>", "ISAC benzetimi, ölçütler ve sonuçlar"],
+    ["<code>scripts/isac6g_yz/</code>", "Yapay zekâ deneyleri, ölçütler, sapmalar ve sonuçlar"]], genislik=[46, 54])}
 <p>İndirilen veri ve ham deney çıktıları depoda yoktur; betikler çalıştırılınca yeniden oluşur.</p>
 """
 
