@@ -1,0 +1,302 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=2.0cm,top=2.0cm,bottom=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{mavi}{HTML}{257de0}
+\definecolor{turuncu}{HTML}{f47230}
+\definecolor{yesil}{HTML}{1f8a5b}
+\definecolor{koyu}{HTML}{191919}
+\definecolor{gri}{HTML}{666666}
+\definecolor{acikmavi}{HTML}{eaf2fd}
+\definecolor{acikturuncu}{HTML}{fdf0e8}
+\definecolor{acikyesil}{HTML}{e8f5ee}
+\definecolor{acikgri}{HTML}{f2f2f2}
+\color{koyu}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\linespread{1.08}
+\setlist{itemsep=0.2em,topsep=0.2em,leftmargin=1.3em}
+
+\titleformat{\section}{\Large\bfseries\color{mavi}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titleformat{\subsection}{\large\bfseries\color{koyu}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{gri}Proje özeti \quad|\quad \thepage}
+
+\newtcolorbox{kutu}[2][mavi]{colback=#1!8!white,colframe=#1,boxrule=0.6pt,arc=2pt,left=7pt,right=7pt,top=4pt,bottom=4pt,
+  title={#2},fonttitle=\bfseries\small,coltitle=white,colbacktitle=#1}
+
+\newcommand{\sekil}[3]{\begin{center}\includegraphics[width=#2\textwidth]{sekiller/#1.png}\\[-0.2em]{\small\color{gri}#3}\end{center}}
+
+\newcommand{\var}{\cellcolor{acikyesil}\textbf{\color{yesil}VAR}}
+\newcommand{\kismen}{\cellcolor{acikturuncu}\textbf{\color{turuncu}KISMEN}}
+\newcommand{\yok}{\cellcolor{acikgri}\textbf{\color{gri}YOK}}
+
+\begin{document}
+
+% ------------------------------------------------------------ KAPAK
+\begin{center}
+{\fontsize{26}{30}\selectfont\bfseries\color{mavi} Bu projede ne yaptık?}\\[0.5em]
+{\large En baştan bugüne, en sade anlatımla}\\[0.6em]
+{\small\color{gri} Nurhat için hazırlanmış özet rapor \quad|\quad 9 Aralık 2026}
+\end{center}
+
+\vspace{0.4em}
+\sekil{zaman}{1.0}{Projenin zaman çizelgesi (renkler: gri = hazırlık, mavi = ana deneyler, turuncu = sınırları arama, yeşil = makale).}
+
+\begin{kutu}{Ana soru}
+6G kablosuz ağlarda baz istasyonu hem haberleşir hem de çevresindeki arabaları \emph{radar gibi} algılar (buna ISAC denir).
+Biri radyoyu bilerek bozarsa (\emph{karıştırma}, İngilizcesi jamming), algılama körleşir. \textbf{Yapay zekâ (bir sinir ağı) bu
+körleşmeyi klasik yöntemlerden daha iyi aşar mı?}
+\end{kutu}
+
+\begin{kutu}[yesil]{Kısa cevabımız}
+\textbf{Evet, ama sınırlı ve koşullu.} Yapay zekâ yalnızca yansımaların çok olduğu şehir sokağında ve yanlış alarmı çok sıkı tuttuğumuzda
+klasik yöntemleri geçiyor. İyi ayarlanmış klasik yöntemlere karşı üstünlüğü küçük (yaklaşık 5--9 puan). Yerleşke gibi başka
+ortamlarda çoğunlukla geçemiyor. Bu bir ``yapay zekâ harika'' makalesi değil, \textbf{``yapay zekâ ne zaman işe yarar?''} makalesi.
+\end{kutu}
+
+\vspace{-0.3em}
+\textbf{Bugün elimizde:} 12 sayfalık, 5 bölümlü bir dergi makalesi taslağı; 18 ayrı deney (hepsinin ölçütü sonuçtan önce yazıldı);
+hiçbir sonucu saklamayan dürüst bir anlatım. Makaleye kendi puanım: \textbf{100 üzerinden yaklaşık 74}.
+
+\newpage
+% ------------------------------------------------------------ 1
+\section{Önce 6 kelime}
+
+Raporun geri kalanını rahat okumak için bu kavramlar yeter:
+
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{mavi}}p{3.1cm}X@{}}
+\toprule
+Jamming (karıştırma) & Birinin kasıtlı olarak gürültü/sinyal yayıp alıcıyı şaşırtması. Radyoda ``birisi bağırarak karşıdakinin sesini bastırıyor'' gibi.\\
+ISAC & Aynı baz istasyonunun hem veri taşıması hem de yankıdan etrafı ``görmesi''. Hem telefon hem radar.\\
+OFDM & Veriyi çok sayıda küçük frekansa bölerek taşıyan, 5G ve 6G'nin temel yöntemi.\\
+Menzil-Doppler haritası & Radarın çıktısı: bir resim. Yatay eksen hız (Doppler), dikey eksen uzaklık (menzil). Hareketli araba küçük bir leke olarak görünür.\\
+CFAR (klasik dedektör) & Resimdeki ``çevresinden belirgin parlak lekeleri'' bulan, ders kitabı yöntemi. Yapay zekâ içermez.\\
+CNN (sinir ağı) & Resimlere bakıp ``hedef var/yok'' demeyi örneklerden öğrenen yapay zekâ. Biz bunu yalnızca \emph{karıştırmasız} veriyle eğittik; yani karıştırmayı hiç görmeden test ediyoruz.\\
+\bottomrule
+\end{tabularx}
+
+\sekil{paneller}{1.0}{Bir örnek sahne. Soldaki ham resimde karıştırıcı bir yatay şerit olarak görünüyor ve hedefleri örtüyor. Ön işlem şeridi siliyor, ağ da hedefleri parlak gösteriyor.}
+
+\begin{kutu}[turuncu]{Yanlış alarm ve ``0,01'' ne demek?}
+İki ölçüyoruz: \textbf{hedef yakalama} (gerçek arabaların yüzde kaçını bulduk) ve \textbf{yanlış alarm} (araba olmayan yerde kaç kez ``araba'' dedik).
+Yanlış alarmı serbest bırakırsak herkes çok araba bulur, bu yüzden hep ``harita başına en çok 0,1 (ya da daha sıkı 0,01) yanlış alarm''
+şartıyla karşılaştırıyoruz. Ne kadar sıkı tutarsak o kadar zor.
+\end{kutu}
+
+% ------------------------------------------------------------ 2
+\section{Adım 1: Başlangıç, ders projesi (23--25 Kasım)}
+\textbf{Ne yapıldı.} Proje Senanur Çolayır'ın (Bingöl Üniversitesi, Kablosuz ve Mobil Ağlar dersi) projesi olarak başladı: GNU Radio ile
+5 tür sinyal üretildi (normal + 4 karıştırıcı: sürekli, tek ton, taramalı, darbeli), çok yollu kanal eklendi, her sinyal küçük pencerelere bölünüp
+özellikler çıkarıldı ve iki aşamalı bir makine öğrenmesi sistemi kuruldu: \emph{1. aşama} ``saldırı var mı?'', \emph{2. aşama} ``hangi tür?''.
+Eğitimde hiç görülmemiş bir saldırı türünün yakalanıp yakalanamadığı da (açık-küme) denendi.
+
+\begin{center}
+\includegraphics[width=0.95\textwidth]{sekiller/iki_asama.png}\\[0.1em]
+{\small\color{gri}İki aşamalı sistem: sinyal üretimi, öznitelik çıkarma, ``saldırı var mı?'' ve ``hangi tür?'' aşamaları.}\\[0.8em]
+\includegraphics[width=0.46\textwidth]{sekiller/saldiri_turleri.png}\\[0.1em]
+{\small\color{gri}Dört karıştırıcı türünün zaman görünümü (kırmızı); en üstte karıştırmasız normal sinyal (mavi).}
+\end{center}
+
+\textbf{Ne çıktı.} Çalışan, anlaşılır bir ders projesi. Ama bir \emph{dergi makalesi} için yeni bir şey söylemiyordu. Hoca bizden bir
+TR Dizin makalesi isteyince asıl yolculuk burada başladı.
+
+% ------------------------------------------------------------ 3
+\section{Adım 2: ``Ne çalışılabilir?'' Literatür ve kapı testi (26--29 Kasım)}
+\textbf{Ne yaptık.} Önce literatürü tarattık: yaklaşık 130 kayıt, 6G tehditleri, ISAC, sahte hedef savunması vb. Sonuç: ``haberleşme ve algılamayı
+birleştirip saldırı yakalamak'' genel fikir olarak \emph{yeni değil}. Savunulabilir olan şey dar bir \emph{ölçüm katkısı}.
+
+Sonra kendimize bir \textbf{``kapı testi''} koyduk: ``Elimizdeki fikirlerden güçlü bir makale çıkar mı?'' Üç şeyi sınadık:
+
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+\textbf{Sınanan} & \textbf{Ne çıktı}\\
+\midrule
+İki ``gözü'' birleştirmek (haberleşme + algılama) & Birleştirme, yalnız haberleşme gözünü geçemedi (yaklaşık \%93 yakalamaya karşı \%85--91).\\
+Yayımlanmış bir uydu verisi (Iridium) üzerinde bir jamming dedektörü & Yeniden kurduk (17 koşulda sonuçlar yayımlananla en çok 0,05 farkla uyuştu). Ama \textbf{kendi iki iddiamız tutmadı}: ``eşik başka ortama taşınmaz'' ve ``karışık bölme sorunu gizler'' ayakta kalmadı.\\
+Klasik testler zaten yeterince güçlü mü? & Evet, çoğu karıştırıcıda \%82 ve üstü yakalıyorlardı: yöntem olarak katkı yok.\\
+\bottomrule
+\end{tabularx}
+
+\begin{kutu}[turuncu]{Önemli bir dönüm noktası}
+Bu aşamada ``güçlü makale yok'' hükmünü verdik ve \textbf{bulgularımızı geri çektik}. Bundan sonra her deneyi, sonucu görmeden \emph{önce} yazdığımız
+ölçütlerle yaptık. Böylece sonucu kendimize beğendirmemiş olduk. Tüm projenin ``omurgası'' budur.
+\end{kutu}
+
+% ------------------------------------------------------------ 4
+\section{Adım 3: 6G ISAC ilk deneyler, yapay zekâ klasiği yener mi? (29 Kasım -- 1 Aralık)}
+\textbf{Ne yaptık.} Basit bir bilgisayar benzetimi kurduk (OFDM, 16 antenli baz istasyonu, 28 GHz, menzil-Doppler haritaları) ve altı tür
+karıştırıcı altında yapay zekâyı klasik yöntemlerle yarıştırdık.
+
+\textbf{İlk sonuç bizi şaşırttı ve yön değiştirdi:} klasik yönteme sadece ``antenler arası ön işlem'' (uzamsal beyazlatma) verince klasik yöntem
+ağdan bile iyi çıktı. İlk ``ağ iyi'' izlenimi, klasik tarafın zayıf kurulmasından geliyordu. Bunu fark edip \textbf{klasik tarafı güçlendirdik} ve
+her ikisine de aynı ön işlemi verdik.
+
+\sekil{kazanc}{0.95}{Ağın klasik dedektöre kazancı. Gri çubuklar ilk (zayıf) karşılaştırma, mavi çubuklar klasik taraf güçlenince. Kazanç yarıdan fazla eridi.}
+
+\textbf{Ne çıktı.} Basit benzetimde ağ güçlendirilmiş klasik yönteme göre \textbf{1,2--5,0 puan} önde (zayıf klasiğe göre 6,0--12,9 görünüyordu).
+Yani ``yapay zekâ çok daha iyi'' diye başladık, ``biraz daha iyi'' dedik. Bu bizim ilk dürüst bulgumuz.
+
+% ------------------------------------------------------------ 5
+\section{Adım 4: Gerçeğe yakın sahne (Sionna ışın izleme) (2--3 Aralık)}
+\textbf{Ne yaptık.} Basit benzetim çok ``temiz''. Bu yüzden \textbf{Sionna RT} adlı bir ışın izleme programı kullandık: sokak, binalar, arabalar,
+yansımalar gerçekçi biçimde hesaplanıyor. Baz istasyonu 10 m yükseklikte, karıştırıcı sokakta bir yerde.
+
+\sekil{sokak}{0.85}{Sokak sahnesi (kuş bakışı): mavi nokta baz istasyonu, kırmızı nokta karıştırıcı, turuncu kutular hareketli hedefler (arabalar), gri kutular park halindeki arabalar.}
+
+\textbf{Önce hayal kırıklığı.} 4 antenle ağ, klasiğin \emph{gerisinde} çıktı. Anten sayısını (4, 8, 16) ve bandı (7,8 ve 28 GHz) değiştirdik: yanlış alarm
+0,1 olduğunda önceden koyduğumuz 5 puanlık ölçüt \textbf{hiçbirinde sağlanmadı}.
+
+\textbf{Sonra bir gözlem.} Yanlış alarmı çok daha sıkı tuttuğumuzda (harita başına 0,01) 16 antenle ağ 15--21 puan öndeydi. Bu \emph{sonradan} fark
+edilmiş bir şeydi, bu yüzden ``doğru'' saymadık: \textbf{ölçütleri önceden yazıp yeni veriyle sınadık}.
+
+\sekil{dogrulama}{0.82}{Doğrulama sonucu (16 anten, harita başına 0,01 yanlış alarm). Noktalar farkı, çizgiler belirsizliği gösterir. Hepsi kırmızı çizginin sağında: ölçüt sağlandı.}
+
+\textbf{Doğrulandı:} dört koşulda da, iki bantta da ağ 11,6--19,7 puan öndeydi. Ama bir uyarı: \emph{darbeli} ve \emph{Doppler şeridi} tipi karıştırıcılarda ağ
+20--43 puan \textbf{geride} kalıyordu. Yani ağ yalnız belli koşullarda iyi.
+
+% ------------------------------------------------------------ 6
+\section{Adım 5: ``Her yerde işe yarar mı?'' Sınırları aradık (4--9 Aralık)}
+Bir üstünlük bulunca asıl soru şudur: \emph{başka yerde de geçerli mi?} Bunun için çok sayıda yeni sınama yaptık.
+
+\subsection{Yerleşke modeli: gerçek bir kampüs}
+OpenStreetMap verisinden üç boyutlu bir üniversite yerleşkesi kurduk (arazi eğimli, 16 bina) ve beş yolda test ettik. Önce her yolda baz
+istasyonu yolun üzerindeydi, sonra \textbf{tek bir 35 m'lik direk} bütün yolları izledi.
+
+\sekil{kampus}{0.95}{Yerleşke sahnesi: baz istasyonu (mavi), karıştırıcı (kırmızı), beş test yolu R1--R5. Turuncu hareketli, mor park halindeki arabalar. Mavi çizgiler radyo ışınlarıdır. R1 çift yönlü, R2--R5 tek yönlü yol; şekildeki yoğunluk (15 araç/km) benzetimdekinden seyrek.}
+
+\textbf{Sonuç: üstünlük korunmadı.} Beş yolun hiçbirinde ve tek direk senaryosunda ağ klasik yöntemi geçemedi (ölçüt: 0 koşul). Bunun nedenini
+de bulduk: ağın avantajı, klasik yöntemin yanlış alarmı sıkılaştırınca çok kaybettiği yerlerde çıkıyor. Yerleşkede klasik yöntem çok kaybetmiyor,
+dolayısıyla ağa yer kalmıyor.
+
+\subsection{Diğer sınamalar (kısaca)}
+\begin{itemize}
+\item \textbf{Işın derinliği 1:} Yansımaları (hayalet yankıları) azaltınca ağın üstünlüğü tamamen kayboldu. Demek ki ağ, çok yansımalı ortamda işe yarıyor.
+\item \textbf{Klasik tarafı adil ayarlamak:} Antenler arası daha güçlü klasik yöntemleri (AMF, Kelly, ACE) ve klasik CFAR ailelerini ayrı ayrı ayarladık.
+Ağın üstünlüğü \textbf{5--9 puana indi} ve ölçüt dört koşulun yalnız ikisinde sağlandı: ``kısmen korunuyor''.
+\item \textbf{Başka ortamlar} (ağı yeniden eğitmeden): Münih sokağı, Paris'in Etoile'i, Floransa, yapay dar bir kanyon ve düz açık alan. Ağın üstünlüğü yalnız beş ortamın ikisinde
+(Etoile ve dar kanyon) ölçütü geçti; açık alanda ağ ile klasik ayırt edilemedi.
+\item \textbf{Başka karıştırıcı türleri:} 5 yeni tür denedik (yavaş ve hızlı frekans taramalı, iki farklı darbeli, bant seçen akıllı karıştırıcı). Üçünde ağ önde, ikisinde başa baş.
+Ama ağ \textbf{yanlış alarmı tutamıyor} (darbeli, şerit biçimli ve hızlı taramalıda); yani ``yanlış alarm kalibrasyonu'' ayrı bir sorun.
+\item \textbf{Zayıf noktayı onarmayı denedik:} karıştırmalı eğitim etkisiz, ön işlemli girdi ise zararlı çıktı. İki farklı ağ mimarisi (ResNet tarzı, U-Net) de aynı sonucu verdi:
+bulgu mimariden bağımsız.
+\end{itemize}
+
+% ------------------------------------------------------------ 7
+\section{Adım 6: Gerçek veri (8--9 Aralık)}
+Elimizde radyo donanımı (SDR) yok. Bu yüzden açık bir \textbf{gerçek ölçüm} bulduk: JKU (Avusturya) 77 GHz FMCW radar ağı verisi, gerçek karıştırma
+(girişim) senaryoları içeriyor, 1,8 GB indirdik (izin verdiniz).
+
+\begin{kutu}[turuncu]{Bu veri ne işe yaradı, ne işe yaramadı?}
+Bu veri \textbf{OFDM değil, FMCW} radar. Yani asıl sistemimizin ölçümü değil. Yalnızca ``kodumuz gerçek veride de çalışıyor mu?'' kontrolü
+(\emph{hat doğrulaması}). Sonuç karışık çıktı: ağın yanlış alarm sayısı hedefin yaklaşık 1--3 katında kaldı (bir tohumda 13 kat), yürüyen kişinin yakalanması
+duruma göre değişti. Makalede bu açıkça ``ne doğrulanmış ne çürütülmüş'' diye yazıldı.
+\end{kutu}
+
+OFDM tabanlı ve hedefli gerçek ölçüm veri setlerini de araştırdık (Ilmenau üniversitesi dron/İHA verileri gibi). Hiçbirinde karıştırıcı yok; bu yüzden \textbf{şimdilik indirmedik}.
+Aday listesi, makale klasöründeki \texttt{gercek\_veri\_arastirmasi.md} dosyasında duruyor.
+
+% ------------------------------------------------------------ 8
+\section{Adım 7: Makaleyi yazmak ve toparlamak (9 Aralık)}
+\begin{itemize}
+\item Makale önce uzundu (18 sayfa). \textbf{Tek bir iddia} etrafında topladık, \textbf{5 ana bölüme} indirdik ve \textbf{12 sayfaya} kısalttık:
+\emph{1 Giriş, 2 Yöntem, 3 Bulgular, 4 Tartışma ve Sınırlılıklar, 5 Sonuç}.
+\item Özet yeniden yazıldı (Türkçe ve İngilizce): Amaç, Yöntem, Bulgular, Sonuç.
+\item Şekiller düzeltildi: iş akışı şeması sadeleştirildi, yerleşke şekli yeniden çizildi (binalar koyulaştı, araçlar yola göre tek/çift yönlü,
+yoğunluk gerçekçi).
+\item Tek bir cümleyle makalenin iddiası: \emph{``Öğrenmenin katkısı yalnızca çok yollu yapının güçlü olduğu ortamda ve sıkı yanlış alarm noktasında ortaya çıkıyor,
+iyi ayarlanmış klasik dedektörlere karşı küçülüyor ve önceden yazılan ölçütle yalnız kısmen korunuyor.''}
+\end{itemize}
+
+% ------------------------------------------------------------ 9
+\section{Şu an neredeyiz? Tek tabloda}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}>{\centering\arraybackslash}p{1.9cm}X@{}}
+\toprule
+\textbf{Soru: ağ klasiği geçiyor mu?} & \textbf{Durum} & \textbf{Not}\\
+\midrule
+Basit benzetim & \kismen & Küçük fark: 1,2--5,0 puan (güçlendirilmiş klasiğe karşı).\\
+Sokak sahnesi, yanlış alarm 0,1 & \yok & 4/8/16 anten ve iki bantta 5 puan ölçütü sağlanmadı.\\
+Sokak sahnesi, yanlış alarm 0,01 (16 anten) & \var & Önceden yazılan ölçütlerle doğrulandı (11,6--19,7 puan).\\
+\ldots ama iyi ayarlı uyarlanabilir dedektöre karşı & \kismen & 5--9 puan; 4 koşulun 2'sinde ölçüt sağlandı.\\
+Işın derinliği 1 (yansıma az) & \yok & Üstünlük kayboluyor.\\
+Yerleşke, beş yol ve tek direk & \yok & Ölçüt hiçbir koşulda sağlanmadı.\\
+Başka beş ortam (yeniden eğitimsiz) & \kismen & İkisinde var (Etoile, dar kanyon), açık alanda ayırt edilemedi.\\
+Beş yeni karıştırıcı türü & \kismen & Üçünde önde, ikisinde başa baş.\\
+Darbeli, şerit biçimli, hızlı tarama: yanlış alarmı tutuyor mu? & \yok & Ağın yanlış alarmı kontrolden çıkıyor.\\
+Gerçek FMCW veri (OFDM değil) & \kismen & Hat çalıştı; sonuç karışık.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Okuma kılavuzu:} \textcolor{yesil}{\textbf{VAR}} = üstünlük sağlandı, \textcolor{turuncu}{\textbf{KISMEN}} = küçük ya da koşullu,
+\textcolor{gri}{\textbf{YOK}} = sağlanmadı.
+
+\subsection{Makalenin durumu}
+\begin{itemize}
+\item \textbf{Puan: yaklaşık 74/100.} Güçlü yanlar: titiz ve dürüst deney düzeni, tek net iddia, 12 sayfa. Zayıf yanlar: neredeyse tamamen benzetim,
+gerçek OFDM verisi yok, katkı ``yeni yöntem'' değil ``bulgu'' türünde.
+\item \textbf{Bilinen eksikler:} (i) benzetimdeki araç sayısı (8), yoğunluğu (yaklaşık 60 araç/km) ve hız yönü gerçek trafiğe dayanmıyor
+(makalede açıkça yazılı); (ii) OFDM tabanlı gerçek ölçüm yok; (iii) dergi şablonu ve sayfa sınırı henüz yok.
+\end{itemize}
+
+\subsection{Bundan sonra ne yapılabilir?}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{5.2cm}X@{}}
+\toprule
+Seçenek & Ne getirir\\
+\midrule
+Hocaya göstermek & Şablon, sayfa sınırı ve ``bu bulgu bildiriye/dergiye yeter mi?'' sorusunun cevabı. \textbf{En önemli ve en ucuz adım.}\\
+Gerçekçi araç yoğunluğu ve hız yönüyle yerleşke deneylerini yenilemek & Gerçekçilik açığı kapanır. Saatler sürer, önce ön kayıt yazılır.\\
+OFDM tabanlı gerçek veri indirip sınamak & Hakemlerin en çok soracağı noktaya cevap. 1--2 iş günü; şifre/e-posta gerekebilir.\\
+Yazım cilası & Yoğun paragrafları sadeleştirmek, bir arkadaşa okutmak.\\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------ 10
+\section{Nasıl çalıştık? (bu projeyi farklı kılan şey)}
+\begin{kutu}[mavi]{Dört kural}
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item \textbf{Önce ölçüt, sonra sonuç.} Her deneyden önce ``neyi başarı sayacağız'' dosyası yazıldı (\texttt{OLCUTLER*.md}). Sonuç beğenilmese bile değişmedi.
+\item \textbf{Tutmayan beklentiler de yazıldı.} Her sonuç dosyasında ``tahminimiz tuttu mu?'' bölümü var (\texttt{SONUC*.md}).
+\item \textbf{Klasik taraf da güçlendirildi.} Rakibi zayıf bırakıp kazanmak kolaydır; biz rakibi güçlendirip kazancın küçüldüğünü de yazdık.
+\item \textbf{Aynı veriyle ayar ve test yapılmadı.} Ayarlar eğitim sahnelerinde yapıldı, değerlendirme yeni sahnelerde.
+\end{enumerate}
+\end{kutu}
+
+\textbf{Yapay zekâ yardımı.} Tarama, benzetim, analiz ve metinlerin büyük kısmı bir yapay zekâ asistanı (Claude) yardımıyla hazırlandı; bağımsız bir uzman denetlemedi.
+Makalenin beyan bölümünde bu açıkça yazılı. Dergiye göndermeden önce bir uzmanın (hoca) kontrol etmesi şarttır.
+
+\subsection{Dosyalar nerede?}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\scriptsize\raggedright\arraybackslash}p{6.4cm}X@{}}
+\toprule
+docs/taslak/dergi/main.pdf & Makalenin son hali (12 sayfa). Word sürümü: \texttt{makale\_v6.docx}.\\
+scripts/isac6g\_sionna/SONUC*.md & Her deneyin sonucu (1'den 18'e).\\
+scripts/isac6g\_sionna/OLCUTLER*.md & Her deneyin ön kayıtlı ölçütleri.\\
+docs/literatur/ & Literatür taramaları (yaklaşık 130 kayıt).\\
+docs/kapi\_testi\_sonuclari.md & ``Güçlü makale çıkar mı?'' testi.\\
+docs/taslak/hoca\_ozeti.pdf & Hocaya sorulan sorular (1 Aralık özeti).\\
+docs/proje\_ozeti/ & Bu rapor ve şekil üretim betiği.\\
+\bottomrule
+\end{tabularx}
+
+\end{document}
