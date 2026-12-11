@@ -101,7 +101,15 @@ def veri(arm):
     print(f"{arm}: eğitim verisi hazır, {len(q)} sahne | {sayim} | {time.time() - t0:.0f} sn", flush=True)
 
 
-def egit(arm, tohum):
+def saglik(m, q, hed, aygit, n=200):
+    """Eğitim sahnelerinde hedef merkezi logit - sahne ortancası (SONUC13'teki sağlık ölçüsü; ölü ağda ~0 ya da negatif)."""
+    S = d.ag_haritasi(m, q[:n], aygit)
+    fark = [S[i][r, dd] - np.median(S[i]) for i in range(n) for r, dd in hed[i]]
+    return float(np.mean(fark)), float(S.std())
+
+
+def egit(arm, tohum, deneme0=0):
+    """deneme0=1: eğitim tohumu tohum+30 ile başlar (ölü çıkan ağın yeniden eğitimi; 'ONKAYIT SAPMASI', SONUC19'da yazılır)."""
     import torch
 
     torch.backends.cudnn.benchmark = False
@@ -116,13 +124,15 @@ def egit(arm, tohum):
     z = np.load(CIKTI / f"egitim_{arm}.npz")
     q, hed = z["q"], [[tuple(x) for x in h] for h in json.loads(str(z["hed"]))]
     t0 = time.time()
-    for deneme in range(2):
+    for deneme in range(deneme0, 2):
         m = d.egit(q, hed, tohum + 30 * deneme, aygit, tur=TUR)
         if float(d.ag_haritasi(m, q[:20], aygit).std()) > 1e-4:
             break
         print("  UYARI: ağ sabit çıktı veriyor, yeniden eğitiliyor", flush=True)
+    fark, sd = saglik(m, q, hed, aygit)
     torch.save(m.cpu().state_dict(), hedef)
-    print(f"{arm} tohum {tohum}: bitti, deneme {deneme}, aygıt {aygit} ({time.time() - t0:.0f} sn)", flush=True)
+    print(f"{arm} tohum {tohum}: bitti, deneme {deneme}, eğitim tohumu {tohum + 30 * deneme}, aygıt {aygit} | hedef-ortanca logit {fark:+.2f}, çıktı sd {sd:.2f} "
+          f"({time.time() - t0:.0f} sn)", flush=True)
 
 
 # ------------------------------------------------------------------ koşul sahneleri (zayıf üç koşul için h14 hesabı)
@@ -349,7 +359,15 @@ if __name__ == "__main__":
     if komut == "veri":
         veri(sys.argv[2])
     elif komut == "egit":
-        egit(sys.argv[2], int(sys.argv[3]))
+        egit(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 0)
+    elif komut == "saglik":                 # mevcut bir ağın sağlık ölçüsü: saglik ARM TOHUM [dosya_soneki]
+        import torch
+        aygit = "cuda" if torch.cuda.is_available() else "cpu"
+        z = np.load(CIKTI / f"egitim_{sys.argv[2]}.npz")
+        hed = [[tuple(x) for x in h] for h in json.loads(str(z["hed"]))]
+        m = k.ag_kur()
+        m.load_state_dict(torch.load(CIKTI / f"{sys.argv[2]}_{sys.argv[3]}{sys.argv[4] if len(sys.argv) > 4 else ''}.pt", map_location="cpu", weights_only=True))
+        print(sys.argv[2:], saglik(m.eval().to(aygit), z["q"], hed, aygit), flush=True)
     elif komut == "kosul":
         kosul_komut()
     elif komut == "degerlendir":
