@@ -29,3 +29,9 @@ scripts/rapor_pdf/cikti/
 scripts/isac6g_yz/cikti/
 
 scripts/isac6g_sionna/cikti/
+
+
+*.pkl
+
+jamming_veri_seti.csv
+simulasyon_verisi.csv
