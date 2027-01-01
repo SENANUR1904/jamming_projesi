@@ -66,3 +66,8 @@ Her hücre (veri kümesi × havuz × uç nokta) için S4 raporlanır. Yorum kura
 
 Hata arama: `karar27.py d24_duman` (eski veri3'ten küçük altküme, B = 20) hatasız bitti; çıktıdaki sayılara bakılmadı, yalnız nokta tahminlerinin karar24/temel.json ile birebir aynı olduğu (fark ≤ 1e-14) kontrol edildi. `skor22.py` henüz çalıştırılmadı (dönüştürme adımı; D sayıları içermez).
 Tahmini süre: skor22 ≈ 10–20 dk, karar27 her veri kümesi için birkaç on dakika.
+
+## SONRADAN (1 Ocak 2027, koşu sonrası notlar)
+
+- Koşu 21:41'de başladı (commit a594276 push'u 21:40:59'da, koşu ondan sonra); skor22 ≈ 9,5 dk, karar27 (her veri kümesi) ≈ 1 dk. Kod ve ölçütlere koşu sonrası dokunulmadı.
+- Sonuç ve beklenti karşılaştırması `SONUC27.md`'de. İki beklenti tutmadı (h10'da tüm hücrelerde S4 = 0; E2'de negatif sapma).
