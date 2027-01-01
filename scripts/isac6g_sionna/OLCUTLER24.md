@@ -112,3 +112,12 @@ dokunmadan düzeltildi). Bu koşulun sayıları (yalnız 50 sahne) kullanılmaz.
 ## 10. Zaman çizelgesi (tahmini ve gerçekleşen)
 
 Tahmini: veri üretimi ≈ 1 sa, değerlendirme ≈ 4 sa, karar ≈ 10 dk. Gerçekleşen zamanlar bu bölümün altına eklenir.
+
+**Gerçekleşen (1 Ocak 2027):** ölçütler + kod commit ef32543, push 12:47:07 · üretim 12:47:13 – 13:24 (2201 sn, 160 dosya) · değerlendirme 13:24 – 17:05 (13 273 sn) · karar 17:17.
+
+## SONRADAN (veri görüldükten sonra eklendi; yukarıdaki ölçütler değiştirilmedi)
+
+- Ölçütlerde değişiklik yapılmadı; kodda değişiklik yapılmadı (hata arama dışında, push'tan önce). Sonuç: `SONUC24.md`.
+- E1 S4 = 1/4, E2 S4 = 0/4 (h10) → her iki uç nokta da başarısız. Bölüm 6'daki bir beklenti ("ağın yakalaması deney 22'ye göre ±5 puandan fazla oynamaz") sonuç yazılırken kontrol edildi ve tuttu.
+- SONUC24.md'deki "deney 22 ile yan yana" tablosu ve "%95 alt sınırla S4 = 2/4" notu veri görüldükten sonra eklenmiş betimleyici içeriktir; karar vermez.
+
