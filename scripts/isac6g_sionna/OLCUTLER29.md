@@ -67,3 +67,6 @@ Bir **kol**, bir veri kümesinde **geçerli**dir ⇔ şunların üçü de sağla
 ## 7. Çıktılar
 
 `cikti/d29/karar29.md`, `karar29.json`, `karar29_d24.md/json`, `karar29_d22.md/json`. Sonuç: `SONUC29.md`; satır `DENEY_OZET_TABLOSU.md`'ye (doğrulayıcı değil, **mekanik/keşifsel yeniden çözümleme** olarak).
+
+## SONRADAN (2 Ocak 2027)
+Koşu 12:52'deki push'tan (a1818bb) sonra başlatıldı; `karar29.py` özeti koşu sonrasında da `c0c90de93c3180b1` (kod değişmedi). Birleşik karar: **reddedildi** (V1 yalnız Doppler şeridinde sağlandı; V2 ve V3 tüm kollarda sağlandı). Ayrıntı ve beklenti çizelgesi: SONUC29.md. Kapı ana koşullarda %0,1–0,3 tetiklendi ve yakalamayı ≤ 0,2 puan düşürdü; darbeli ve menzil şeridinde yanlış tespit 0,035–0,072'de kaldı (sınır 0,02). Duyarlılık tablosunun sonuçları sonradan okundu ve karar vermez.
