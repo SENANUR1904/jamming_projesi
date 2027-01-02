@@ -50,3 +50,9 @@
 ## 5. Çıktılar
 
 `cikti/d30/jsr30.md/json`, `cikti/d30/karar30.md/json`. Sonuç: `SONUC30.md`; satır `DENEY_OZET_TABLOSU.md`'ye (betimleyici/keşifsel olarak).
+
+## SONRADAN (2 Ocak 2027, 13:5x): JSR betiğinde tanım düzeltmesi (koşu başladıktan sonra, sonuç okunmadan)
+- **Ne oldu:** `jsr30.py` push edildikten (fdf01bc, özet `af77e53f2efe25ed`) hemen sonra çalıştırılınca log10'da sıfıra bölme uyarısı verdi; ilk aile (genis_bant) yarım iken süreç **durduruldu**, hiçbir çıktı dosyası yazılmadı, hiçbir JSR değeri okunmadı.
+- **Neden:** ölçütte öngörülmeyen uç durum: bazı sahnelerde (genis_bant için 300 sahnede 6, yaklaşık %2) sahnedeki **tüm hedeflerin gürültüsüz yankı gücü sıfır** (görünmez hedef; tepe gücü 0). Karıştırıcı gücü hiçbir kontrol edilen sahnede 0 çıkmadı.
+- **Düzeltme (tanım):** hedef tepe gücü = sahnedeki **gücü > 0** hedeflerin ortancası; hiç güçlü hedefi olmayan (ya da karıştırıcı gücü 0 olan) sahne atlanır ve tabloda "n (atlanan)" olarak sayılır. Başka hiçbir şey değişmedi. Yeni özet: `ddd2f073c83b75e6`.
+- **Parça B ve C** bu düzeltmeden etkilenmez (ayrı betik `karar30.py`, özet `6f6a164fe90c8dd6`, değişmedi). Bu betik, düzeltme yapılırken paralel olarak bitti; düzeltmenin push'undan ÖNCE sonuçları okundu (B ve C ön kayıtlı kurallarına göre; JSR ile ilgisiz).

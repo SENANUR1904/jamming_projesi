@@ -9,7 +9,7 @@ karşılaştırılır (fark > 1e-9 ise durur). Hiçbir dedektör ya da ağ çal�
   JSR_ort  = karıştırıcının harita ortalama gücü / hedef tepe gücü          (dB)
   JSR_tepe = karıştırıcının haritadaki en büyük hücre gücü / hedef tepe gücü (dB)
   JNR_ort  = karıştırıcının harita ortalama gücü / (A sigma2) ; SNR_hedef = hedef tepe gücü / (A sigma2)
-Hedef tepe gücü: hedef çevresinde 3x3 hücrenin en büyüğü (gürültüsüz yankı), sahnedeki hedeflerin ortancası.
+Hedef tepe gücü: hedef çevresinde 3x3 hücrenin en büyüğü (gürültüsüz yankı), sahnedeki GÜCÜ > 0 hedeflerin ortancası; hiç güçlü hedefi olmayan sahne atlanır ve sayılır.
 """
 import json
 import os
@@ -62,6 +62,7 @@ def hedef_tepe_gucu(H, hed):
     R = isle(np.transpose(H, (1, 2, 0)).astype(np.complex128))
     P = (np.abs(R) ** 2).sum(2)
     v = [P[np.ix_([(r + a) % N for a in (-1, 0, 1)], [(dd + b) % M for b in (-1, 0, 1)])].max() for r, dd in hed]
+    v = [x for x in v if x > 0]                              # gürültüsüz yankısı sıfır olan (görünmez) hedefler ortancaya girmez
     return float(np.median(v)) if v else float("nan")
 
 
@@ -71,6 +72,7 @@ def main():
     for aile in AILELER:
         sira = d1.AILE_NO[aile] - 1
         jsr_o, jsr_t, jnr_o, snr_h = [], [], [], []
+        atlanan = 0
         for c in range(PARCA):
             z = np.load(m.yol("test", c))
             H = z["yanki"][:, :A]
@@ -90,20 +92,23 @@ def main():
                     assert np.abs(ref - toplam).max() < 1e-9 * max(1.0, np.abs(ref).max()), f"yeniden yazım sahne_rd ile farklı ({aile}, parça {c})"
                 PJ = (np.abs(J) ** 2).sum(2)
                 Pt = hedef_tepe_gucu(H[i], hed[i])
+                if not (Pt > 0 and PJ.mean() > 0):                                # güçlü hedefi olmayan sahne (ya da karıştırıcı gücü 0) atlanır ve sayılır
+                    atlanan += 1
+                    continue
                 jsr_o.append(10 * np.log10(PJ.mean() / Pt))
                 jsr_t.append(10 * np.log10(PJ.max() / Pt))
                 jnr_o.append(10 * np.log10(PJ.mean() / (A * sigma2)))
                 snr_h.append(10 * np.log10(Pt / (A * sigma2)))
         q = lambda x: [float(np.percentile(x, v)) for v in (10, 50, 90)]
-        sonuc[aile] = dict(n=len(jsr_o), JSR_ort=q(jsr_o), JSR_tepe=q(jsr_t), JNR_ort=q(jnr_o), SNR_hedef=q(snr_h),
+        sonuc[aile] = dict(n=len(jsr_o), atlanan=atlanan, JSR_ort=q(jsr_o), JSR_tepe=q(jsr_t), JNR_ort=q(jnr_o), SNR_hedef=q(snr_h),
                            oran_tepe_ge0=float(np.mean(np.array(jsr_t) >= 0)), oran_ort_ge0=float(np.mean(np.array(jsr_o) >= 0)))
     satir.append(f"# Deney 30 parça A — JSR tablosu (veri24 test sahneleri, ilk {PARCA * 50} sahne / aile; hedefsiz sahneler atlandı)\n")
     satir.append("Değerler: ortanca [%10, %90] dB; 16 antenin toplam gücü, nominal gürültü sigma2'ye göre. JSR = karıştırıcı gücü / hedef tepe gücü.\n")
-    satir.append("| aile | n | hedef tepe SNR | karıştırıcı ort. JNR | JSR_ort | JSR_tepe | JSR_tepe ≥ 0 dB oranı | JSR_ort ≥ 0 dB oranı |")
+    satir.append("| aile | n (atlanan) | hedef tepe SNR | karıştırıcı ort. JNR | JSR_ort | JSR_tepe | JSR_tepe ≥ 0 dB oranı | JSR_ort ≥ 0 dB oranı |")
     satir.append("|---|---|---|---|---|---|---|---|")
     f = lambda v: f"{v[1]:.1f} [{v[0]:.1f}, {v[2]:.1f}]"
     for aile, s in sonuc.items():
-        satir.append(f"| {aile} | {s['n']} | {f(s['SNR_hedef'])} | {f(s['JNR_ort'])} | {f(s['JSR_ort'])} | {f(s['JSR_tepe'])} | {100 * s['oran_tepe_ge0']:.0f} % | {100 * s['oran_ort_ge0']:.0f} % |")
+        satir.append(f"| {aile} | {s['n']} ({s['atlanan']}) | {f(s['SNR_hedef'])} | {f(s['JNR_ort'])} | {f(s['JSR_ort'])} | {f(s['JSR_tepe'])} | {100 * s['oran_tepe_ge0']:.0f} % | {100 * s['oran_ort_ge0']:.0f} % |")
     CIKTI.mkdir(parents=True, exist_ok=True)
     (CIKTI / "jsr30.md").write_text("\n".join(satir), encoding="utf8")
     json.dump(sonuc, open(CIKTI / "jsr30.json", "w", encoding="utf8"), ensure_ascii=False, indent=1)
