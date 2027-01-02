@@ -79,3 +79,8 @@
 
 Hata arama: `DUMAN=1 deney28.py` (eski veri3, 1 parça, `test`, 3 ağ) hatasız bitti (131 sn); `karar28.py duman` (parça F) hatasız çalıştı; `ozellik28.py duman` hatasız çalıştı; parça G yolu, eski veri3'ün 50 sahnesiyle (B = 3) çökmeden çalıştı. Bu koşuların hiçbirinde sayılara bakılmadı. Gerçek veri24/veri3 üzerinde hayalet özellikleri (`ozellik28.py`), F skorlaması ve G çözümlemesi henüz çalıştırılmadı.
 Tahmini süre: `ozellik28.py` birkaç dk; `deney28.py` ≈ 1–1,5 sa (2 koşul × 1000 sahne, 10 dedektör + 8 ağ, 3 işçi); `karar28.py` birkaç on dk.
+
+## SONRADAN (2 Ocak 2027, koşu sonrası notlar)
+
+- Koşu 23:48'de başladı (commit dd87c46 push'u 23:48:11'de, koşu ondan sonra). `ozellik28.py` ≈ 1 dk, `deney28.py` 3294 sn, `karar28.py` birkaç dk. Kod ve ölçütlere koşu sonrası dokunulmadı.
+- Sonuç ve beklenti karşılaştırması `SONUC28.md`'de. G birincil "reddedildi", F birincil "açıklıyor"; birleşik kural gereği birleşik iddia kurulmadı. Yorum bölümü ön kayıtlı değildir.
