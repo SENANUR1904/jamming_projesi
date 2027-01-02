@@ -51,3 +51,10 @@ olası neden (doğrulanmadı): kırpılmış haritalarda her çerçevede görül
 Tek park alanı, tek oturum; FMCW 77 GHz, gerçek değerli ADC; hareketli hedef yalnız bir kayıtta ve etiketler sözde; eşik 400 harita (~4 yanlış tepe); girişim FMCW radar girişimidir (benzetimdeki bozucularla eşdeğer değil);
 girişim kırpması yalnız etiket içindir; benzetim OFDM 28 GHz, ağ burada hiç görülmemiş bir veri tipinde sınanmıştır; İstasyon 2'de kişinin izi beklenmediği halde bulunmuştur (geometri belgede ayrıntılı değil).
 Ek (0,03/0,1/0,2) yakalama noktaları sonradan eklenmiştir (betimleyici, karar ölçütü değil).
+
+## SONRADAN (2 Ocak 2027): köşe yansıtıcılı kayıt hedef tespiti için kullanılmadı
+Hakem 3 "köşe yansıtıcılı kayıt daha nesnel bir referans hedef verebilir" dedi. Veri setinin `documentation.pdf` dosyasına (Zenodo 21933926) bakıldı; yeni bir deney **yapılmadı**. Gerekçe:
+- Yansıtıcı **durağan** ve İstasyon 2'nin önünde duruyor; menzili belgede sayısal olarak verilmemiş (yalnız şekilde). Hattımız durağan yankıyı bastırdığı için yansıtıcı hedef olarak görünmez; tespit ölçmek hattı değiştirmeyi (durağan bastırmayı kaldırmayı) gerektirir, bu da "dondurulmuş hat" koşulunu bozar ve ağı hiç görmediği sıfır-Doppler hedefle sınar.
+- Belgeye göre İstasyon 2'de tek ve çift yön yankıları aynı pozitif frekanslara katlanıp üst üste biniyor; yansıtıcı tam o istasyonun önünde.
+- Bu kayıt deney 18'de yalnız girişimsiz yanlış alarm kontrolü olarak kullanıldı (ağ 0,013, havuz 0,009, yukarıdaki tablo).
+Ham veri yerelde silinmiş olduğundan, bu kararı değiştirecek bir çalışma ayrıca yeniden indirmeyi (~1,78 GB) gerektirir.

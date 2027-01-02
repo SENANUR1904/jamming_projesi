@@ -1,0 +1,50 @@
+{
+ "amf": {
+  "dedektor": "amf",
+  "on": "genel",
+  "pencere": 17,
+  "koruma": 9,
+  "yukleme": 0.001,
+  "aci": 64,
+  "topla": "max",
+  "son": "k3c",
+  "puan_a2": 63.86138613861387,
+  "puan_a2_fa001": 52.557755775577554
+ },
+ "kelly": {
+  "dedektor": "kelly",
+  "on": "ham",
+  "pencere": 17,
+  "koruma": 9,
+  "yukleme": 0.01,
+  "aci": 32,
+  "topla": "max",
+  "son": "k3c",
+  "puan_a2": 62.211221122112214,
+  "puan_a2_fa001": 51.567656765676574
+ },
+ "ace": {
+  "dedektor": "ace",
+  "on": "satir_sutun",
+  "pencere": 17,
+  "koruma": 9,
+  "yukleme": 1.0,
+  "aci": 32,
+  "topla": "max",
+  "son": "k3c",
+  "puan_a2": 49.587458745874585,
+  "puan_a2_fa001": 42.82178217821782
+ },
+ "mah": {
+  "dedektor": "mah",
+  "on": "ham",
+  "pencere": 17,
+  "koruma": 9,
+  "yukleme": 0.01,
+  "aci": 32,
+  "topla": null,
+  "son": "k3c",
+  "puan_a2": 59.98349834983498,
+  "puan_a2_fa001": 51.320132013201324
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "ca": {
+  "on": "genel",
+  "pencere": 21,
+  "koruma": 9,
+  "tip": "CA",
+  "komsu": true,
+  "puan_a2": 59.48844884488449,
+  "puan_a2_fa001": 49.33993399339934
+ },
+ "go": {
+  "on": "satir_sutun",
+  "pencere": 15,
+  "koruma": 7,
+  "tip": "GO",
+  "komsu": true,
+  "puan_a2": 50.41254125412541,
+  "puan_a2_fa001": 45.21452145214522
+ },
+ "so": {
+  "on": "satir_sutun",
+  "pencere": 11,
+  "koruma": 5,
+  "tip": "SO",
+  "komsu": true,
+  "puan_a2": 48.102310231023104,
+  "puan_a2_fa001": 36.13861386138614
+ },
+ "os": {
+  "on": "satir_sutun",
+  "pencere": 11,
+  "koruma": 5,
+  "tip": "OS75",
+  "komsu": true,
+  "puan_a2": 48.01980198019802,
+  "puan_a2_fa001": 37.458745874587464
+ }
+}
